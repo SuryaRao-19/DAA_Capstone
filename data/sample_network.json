@@ -1,0 +1,33 @@
+{
+  "depot": "DEPOT_SECTOR_18",
+  "nodes": [
+    {"node_id": "DEPOT_SECTOR_18", "name": "Central Logistics Warehouse", "coordinates": [10.0, 10.0], "address": "Plot 42, Sector 18 Industrial Area, Gurugram"},
+    {"node_id": "CYBER_HUB", "name": "DLF Cyber Hub Commercial Center", "coordinates": [12.5, 14.0], "address": "DLF Cyber City, Sector 24, Gurugram"},
+    {"node_id": "UDYOG_VIHAR", "name": "Udyog Vihar Phase 4 Tech Park", "coordinates": [11.0, 12.5], "address": "Phase IV, Udyog Vihar, Gurugram"},
+    {"node_id": "IFFCO_CHOWK", "name": "IFFCO Chowk Transit Hub", "coordinates": [8.5, 11.0], "address": "MG Road Crossing, Sector 29, Gurugram"},
+    {"node_id": "SECTOR_29", "name": "Sector 29 Commercial Hub", "coordinates": [8.0, 12.5], "address": "City Centre, Sector 29, Gurugram"},
+    {"node_id": "GOLF_COURSE_ROAD", "name": "Golf Course Road Residential", "coordinates": [14.0, 9.0], "address": "Sector 54, Golf Course Road, Gurugram"},
+    {"node_id": "RAJIV_CHOWK", "name": "Rajiv Chowk Junction", "coordinates": [6.0, 8.0], "address": "NH-48 Rajiv Chowk, Sector 33, Gurugram"},
+    {"node_id": "MEDANTA_MEDICITY", "name": "Medanta The Medicity", "coordinates": [5.5, 6.5], "address": "CH Bakhtawar Singh Rd, Sector 38, Gurugram"},
+    {"node_id": "SOHNA_ROAD", "name": "Sohna Road Commercial Hub", "coordinates": [6.5, 4.0], "address": "Subhash Chowk to Badshahpur, Sector 48, Gurugram"},
+    {"node_id": "KRMU_CAMPUS", "name": "K.R. Mangalam University Campus", "coordinates": [4.0, 1.0], "address": "Sohna Rural, Gurugram, Haryana 122103"},
+    {"node_id": "MANESAR_HUB", "name": "IMT Manesar Industrial Zone", "coordinates": [1.0, 5.0], "address": "Sector 8, IMT Manesar, Gurugram"}
+  ],
+  "edges": [
+    {"u": "DEPOT_SECTOR_18", "v": "UDYOG_VIHAR", "distance_km": 3.2, "time_mins": 7.0},
+    {"u": "DEPOT_SECTOR_18", "v": "IFFCO_CHOWK", "distance_km": 4.5, "time_mins": 10.0},
+    {"u": "UDYOG_VIHAR", "v": "CYBER_HUB", "distance_km": 2.8, "time_mins": 6.0},
+    {"u": "CYBER_HUB", "v": "IFFCO_CHOWK", "distance_km": 4.0, "time_mins": 9.0},
+    {"u": "IFFCO_CHOWK", "v": "SECTOR_29", "distance_km": 1.5, "time_mins": 3.5},
+    {"u": "SECTOR_29", "v": "GOLF_COURSE_ROAD", "distance_km": 6.2, "time_mins": 13.0},
+    {"u": "CYBER_HUB", "v": "GOLF_COURSE_ROAD", "distance_km": 5.8, "time_mins": 12.0},
+    {"u": "IFFCO_CHOWK", "v": "RAJIV_CHOWK", "distance_km": 5.0, "time_mins": 11.0},
+    {"u": "RAJIV_CHOWK", "v": "MEDANTA_MEDICITY", "distance_km": 2.5, "time_mins": 5.0},
+    {"u": "MEDANTA_MEDICITY", "v": "SOHNA_ROAD", "distance_km": 4.0, "time_mins": 8.0},
+    {"u": "RAJIV_CHOWK", "v": "SOHNA_ROAD", "distance_km": 5.5, "time_mins": 12.0},
+    {"u": "SOHNA_ROAD", "v": "KRMU_CAMPUS", "distance_km": 14.5, "time_mins": 25.0},
+    {"u": "RAJIV_CHOWK", "v": "MANESAR_HUB", "distance_km": 15.0, "time_mins": 22.0},
+    {"u": "MANESAR_HUB", "v": "KRMU_CAMPUS", "distance_km": 18.0, "time_mins": 28.0},
+    {"u": "GOLF_COURSE_ROAD", "v": "SOHNA_ROAD", "distance_km": 9.5, "time_mins": 18.0}
+  ]
+}

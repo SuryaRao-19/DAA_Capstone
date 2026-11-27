@@ -1,0 +1,134 @@
+[
+  {
+    "parcel_id": "PKG-101",
+    "customer_name": "Dr. Ramesh Verma",
+    "destination": "KRMU_CAMPUS",
+    "weight": 8,
+    "volume": 2,
+    "priority_level": "CRITICAL",
+    "deadline_hours": 1.5,
+    "item_value": 1200,
+    "composite_score": 1253.33
+  },
+  {
+    "parcel_id": "PKG-102",
+    "customer_name": "Aarav Sharma",
+    "destination": "CYBER_HUB",
+    "weight": 5,
+    "volume": 1,
+    "priority_level": "HIGH",
+    "deadline_hours": 2.0,
+    "item_value": 750,
+    "composite_score": 675.0
+  },
+  {
+    "parcel_id": "PKG-103",
+    "customer_name": "Ananya Sen",
+    "destination": "GOLF_COURSE_ROAD",
+    "weight": 12,
+    "volume": 3,
+    "priority_level": "HIGH",
+    "deadline_hours": 3.0,
+    "item_value": 950,
+    "composite_score": 661.67
+  },
+  {
+    "parcel_id": "PKG-104",
+    "customer_name": "Medanta Pharmacy Stores",
+    "destination": "MEDANTA_MEDICITY",
+    "weight": 6,
+    "volume": 1,
+    "priority_level": "CRITICAL",
+    "deadline_hours": 1.0,
+    "item_value": 1500,
+    "composite_score": 1350.0
+  },
+  {
+    "parcel_id": "PKG-105",
+    "customer_name": "Rohan Mehra",
+    "destination": "SECTOR_29",
+    "weight": 4,
+    "volume": 1,
+    "priority_level": "MEDIUM",
+    "deadline_hours": 4.0,
+    "item_value": 450,
+    "composite_score": 295.0
+  },
+  {
+    "parcel_id": "PKG-106",
+    "customer_name": "Pooja Gupta",
+    "destination": "UDYOG_VIHAR",
+    "weight": 7,
+    "volume": 2,
+    "priority_level": "HIGH",
+    "deadline_hours": 2.5,
+    "item_value": 600,
+    "composite_score": 640.0
+  },
+  {
+    "parcel_id": "PKG-107",
+    "customer_name": "Vikram Malhotra",
+    "destination": "SOHNA_ROAD",
+    "weight": 10,
+    "volume": 2,
+    "priority_level": "MEDIUM",
+    "deadline_hours": 5.0,
+    "item_value": 500,
+    "composite_score": 290.0
+  },
+  {
+    "parcel_id": "PKG-108",
+    "customer_name": "Automotive Parts Co.",
+    "destination": "MANESAR_HUB",
+    "weight": 15,
+    "volume": 4,
+    "priority_level": "LOW",
+    "deadline_hours": 8.0,
+    "item_value": 800,
+    "composite_score": 155.0
+  },
+  {
+    "parcel_id": "PKG-109",
+    "customer_name": "Sneha Roy",
+    "destination": "IFFCO_CHOWK",
+    "weight": 3,
+    "volume": 1,
+    "priority_level": "CRITICAL",
+    "deadline_hours": 1.5,
+    "item_value": 1100,
+    "composite_score": 1243.33
+  },
+  {
+    "parcel_id": "PKG-110",
+    "customer_name": "Aditya Kapoor",
+    "destination": "RAJIV_CHOWK",
+    "weight": 9,
+    "volume": 2,
+    "priority_level": "MEDIUM",
+    "deadline_hours": 4.5,
+    "item_value": 400,
+    "composite_score": 284.44
+  },
+  {
+    "parcel_id": "PKG-111",
+    "customer_name": "Sunita Joshi",
+    "destination": "CYBER_HUB",
+    "weight": 2,
+    "volume": 1,
+    "priority_level": "LOW",
+    "deadline_hours": 6.0,
+    "item_value": 300,
+    "composite_score": 113.33
+  },
+  {
+    "parcel_id": "PKG-112",
+    "customer_name": "KRMU Admissions Cell",
+    "destination": "KRMU_CAMPUS",
+    "weight": 5,
+    "volume": 1,
+    "priority_level": "HIGH",
+    "deadline_hours": 2.0,
+    "item_value": 850,
+    "composite_score": 685.0
+  }
+]
