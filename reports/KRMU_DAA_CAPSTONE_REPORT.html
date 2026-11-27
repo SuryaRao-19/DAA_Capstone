@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini-Courier Planner - DAA Capstone Report (KRMU)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  
+  @page {
+    size: A4;
+    margin: 16mm 14mm 16mm 14mm;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.55;
+    color: #1f2937;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+    font-size: 13.5px;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .container {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  
+  /* Title Page Styling */
+  .title-page {
+    text-align: center;
+    border: 3px double #1e3a8a;
+    padding: 45px 30px;
+    margin-bottom: 30px;
+    background: #fdfdfe;
+    page-break-after: always;
+    min-height: 90vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .univ-header {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1e3a8a;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .univ-sub {
+    font-size: 13.5px;
+    color: #4b5563;
+    font-weight: 500;
+    margin-bottom: 25px;
+    line-height: 1.4;
+  }
+  .project-badge {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #3730a3;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 10px auto 20px auto;
+    border: 1px solid #c7d2fe;
+  }
+  .project-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #111827;
+    margin: 15px 0 10px 0;
+    letter-spacing: -0.5px;
+  }
+  .project-subtitle {
+    font-size: 14.5px;
+    color: #4b5563;
+    font-weight: 400;
+    max-width: 650px;
+    margin: 0 auto 20px auto;
+  }
+  .declaration-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    text-align: justify;
+    font-size: 12.5px;
+    color: #334155;
+    margin: 25px 0;
+    line-height: 1.5;
+  }
+  .meta-grid {
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
+    margin-top: 20px;
+    border-top: 2px solid #e2e8f0;
+    padding-top: 20px;
+  }
+  .meta-col {
+    flex: 1;
+    padding: 0 10px;
+  }
+  .meta-col h4 {
+    margin: 0 0 6px 0;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.6px;
+  }
+  .meta-col p {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  /* Section Styling */
+  .section-divider {
+    page-break-before: always;
+  }
+  h1 {
+    font-size: 20px;
+    color: #1e3a8a;
+    border-bottom: 2px solid #cbd5e1;
+    padding-bottom: 8px;
+    margin-top: 30px;
+    margin-bottom: 18px;
+    font-weight: 700;
+  }
+  
+  /* Q&A Block */
+  .qa-block {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4.5px solid #2563eb;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 18px 0;
+    page-break-inside: avoid;
+  }
+  .question {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 10px;
+  }
+  .answer {
+    font-size: 13.5px;
+    color: #334155;
+  }
+  .answer p {
+    margin: 6px 0;
+  }
+  .answer ul, .answer ol {
+    margin: 6px 0;
+    padding-left: 22px;
+  }
+  .answer li {
+    margin-bottom: 4px;
+  }
+  
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 12.5px;
+    page-break-inside: avoid;
+  }
+  th, td {
+    padding: 8px 12px;
+    text-align: left;
+    border: 1px solid #cbd5e1;
+  }
+  th {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-weight: 600;
+  }
+  tr:nth-child(even) {
+    background-color: #f8fafc;
+  }
+  
+  /* Code & ASCII */
+  pre {
+    background-color: #0f172a;
+    color: #f8fafc;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    overflow-x: auto;
+    line-height: 1.4;
+    margin: 10px 0;
+    page-break-inside: avoid;
+  }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1.5px 4px;
+    border-radius: 3px;
+    font-size: 12px;
+  }
+  pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+  }
+
+  /* Embedded Charts */
+  .chart-card {
+    text-align: center;
+    margin: 16px 0;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #ffffff;
+    page-break-inside: avoid;
+  }
+  .chart-card img {
+    max-width: 95%;
+    height: auto;
+    max-height: 380px;
+    border-radius: 4px;
+  }
+  .chart-caption {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    margin-top: 8px;
+  }
+
+  .badge-pass {
+    display: inline-block;
+    background: #dcfce7;
+    color: #15803d;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 11.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ==================== TITLE PAGE ==================== -->
+  <div class="title-page">
+    <div>
+      <div class="univ-header">K.R. Mangalam University</div>
+      <div class="univ-sub">
+        School of Engineering & Technology • Department of Computer Science & Engineering<br>
+        Sohna Road, Gurugram, Haryana – 122103
+      </div>
+      
+      <div class="project-badge">CAPSTONE ASSIGNMENT REPORT • 100 MARKS</div>
+      
+      <div class="project-title">MINI-COURIER PLANNER</div>
+      <div class="project-subtitle">
+        An Integrated Algorithmic System for Package Prioritization, 0/1 Knapsack Box Filling,
+        Dijkstra Shortest Path Finding, and TSP Route Optimization
+      </div>
+    </div>
+
+    <div class="declaration-box">
+      <strong>Academic Declaration:</strong><br>
+      This capstone project report and accompanying Python software suite represent my original work carried out for the course <em>Design & Analysis of Algorithms</em> (<strong>ETCCDA302</strong>) under the supervision of <strong>Mrs. Shweta Aggarwal</strong>. The report details problem formulation, algorithmic design, exact mathematical traces, dynamic programming matrices, graph route generation, and empirical performance benchmarking.
+    </div>
+    
+    <div class="meta-grid">
+      <div class="meta-col">
+        <h4>Submitted To</h4>
+        <p>Mrs. Shweta Aggarwal</p>
+        <p style="font-size: 11.5px; font-weight: normal; color: #64748b;">Associate Professor, CSE</p>
+      </div>
+      <div class="meta-col">
+        <h4>Course Details</h4>
+        <p>Design & Analysis of Algorithms</p>
+        <p style="font-size: 11.5px; font-weight: normal; color: #64748b;">Code: ETCCDA302 (Sem V)</p>
+      </div>
+      <div class="meta-col">
+        <h4>Submitted By</h4>
+        <p>Surya Rao</p>
+        <p style="font-size: 11.5px; font-weight: normal; color: #64748b;">Roll No: 2501730243</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 1 ==================== -->
+  <h1>Section 1: Project Overview & Core Concept</h1>
+
+  <div class="qa-block">
+    <div class="question">Q1: What is the Mini-Courier Planner, and what problem does it solve?</div>
+    <div class="answer">
+      <p>In modern e-commerce and logistics operations (like Amazon, Delhivery, or BlueDart), a central warehouse receives hundreds of incoming parcels every morning. A courier delivery driver has three major constraints:</p>
+      <ol>
+        <li><strong>Vehicle Payload Limit:</strong> A delivery van has a strict maximum capacity (e.g., 35 kg). It cannot carry every package at once.</li>
+        <li><strong>Delivery Deadlines:</strong> Urgent medical supplies and critical documents must arrive in 1 to 2 hours, whereas standard items have 6 to 8 hours.</li>
+        <li><strong>Road Network Constraints:</strong> Driving randomly wastes fuel and time. Deliveries must follow an optimized route that starts at the depot, drops off packages, and returns to the depot.</li>
+      </ol>
+      <p>The <strong>Mini-Courier Planner</strong> is an integrated Python application that solves this end-to-end challenge by combining four fundamental algorithm paradigms: <strong>MergeSort</strong> (prioritization), <strong>0/1 Knapsack Dynamic Programming</strong> (payload optimization), <strong>Dijkstra’s Algorithm</strong> (shortest paths), and <strong>Nearest-Neighbor TSP with 2-Opt</strong> (round-trip delivery sequencing).</p>
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="question">Q2: What are the input parameters and how are parcels represented?</div>
+    <div class="answer">
+      <p>The system models realistic delivery operations across Gurugram and the K.R. Mangalam University campus:</p>
+      <ul>
+        <li><strong>Central Depot:</strong> <code>DEPOT_SECTOR_18</code> (Sector 18 Hub, Gurugram).</li>
+        <li><strong>Vehicle:</strong> Standard delivery van with capacity <strong>W = 35 kg</strong> and average speed of 30 km/h.</li>
+        <li><strong>Parcel Attributes:</strong> Each parcel contains an ID (e.g., <code>PKG-101</code>), customer name, destination hub, weight in kg, delivery deadline in hours, priority tier, and a computed priority utility score:
+          <br><code>Composite Score = Tier_Weight + (0.1 × Item_Value) + (200 / Deadline_Hours)</code>.
+        </li>
+        <li><strong>Road Network:</strong> An 11-node graph covering Sector 18, Udyog Vihar, Cyber Hub, IFFCO Chowk, Sector 29, Golf Course Road, Rajiv Chowk, Medanta Medicity, Sohna Road, KRMU Campus, and Manesar.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="question">Q3: How do the four algorithms work together in one system?</div>
+    <div class="answer">
+      <p>The execution flows through four interconnected stages:</p>
+      <pre>Step 1: All incoming parcels are sorted by deadline (Earliest Deadline First) using MergeSort.
+        │
+        ▼
+Step 2: The sorted list enters 0/1 Knapsack Dynamic Programming.
+        DP selects the subset of packages that maximizes total priority value within 35 kg.
+        │
+        ▼
+Step 3: Unique destination hubs of the packed parcels are extracted.
+        Dijkstra's Algorithm finds the shortest driving distance between every pair of stops.
+        │
+        ▼
+Step 4: The distance table is passed to the TSP Solver (Nearest Neighbor + 2-Opt).
+        It creates the fastest loop starting at the Depot, visiting all stops, and returning to the Depot.</pre>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 2 ==================== -->
+  <div class="section-divider"></div>
+  <h1>Section 2: Prioritization & Box Filling (Phase 2 Working)</h1>
+
+  <div class="qa-block">
+    <div class="question">Q4: How are parcels sorted, and why was MergeSort chosen?</div>
+    <div class="answer">
+      <p>Parcels are sorted using a multi-criteria key:</p>
+      <ol>
+        <li><strong>Primary Sort Key:</strong> Earliest Deadline First (ascending order: 1.0h &rarr; 1.5h &rarr; 2.0h &hellip;)</li>
+        <li><strong>Secondary Tie-Breaker:</strong> Highest Composite Priority Score first (descending order).</li>
+      </ol>
+      <p><strong>Why MergeSort was chosen:</strong></p>
+      <ul>
+        <li><strong>Guaranteed &Theta;(N log N) Performance:</strong> MergeSort guarantees worst-case performance of &Theta;(N log N), whereas QuickSort can degrade to O(N&sup2;) if pivots are poorly chosen.</li>
+        <li><strong>Stability:</strong> MergeSort preserves the original relative arrival order of parcels with identical deadlines and priorities. QuickSort and HeapSort are unstable.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="question">Q5: Show the step-by-step sorting working on the 12 sample parcels.</div>
+    <div class="answer">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Parcel ID</th>
+            <th>Recipient</th>
+            <th>Destination Hub</th>
+            <th>Weight</th>
+            <th>Deadline</th>
+            <th>Tier</th>
+            <th>Priority Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><strong>PKG-104</strong></td><td>Medanta Pharmacy</td><td>MEDANTA_MEDICITY</td><td>6 kg</td><td><strong>1.0 hr</strong></td><td>CRITICAL</td><td>1350.00</td></tr>
+          <tr><td>2</td><td><strong>PKG-101</strong></td><td>Dr. Ramesh Verma</td><td>KRMU_CAMPUS</td><td>8 kg</td><td><strong>1.5 hrs</strong></td><td>CRITICAL</td><td>1253.33</td></tr>
+          <tr><td>3</td><td><strong>PKG-109</strong></td><td>Sneha Roy</td><td>IFFCO_CHOWK</td><td>3 kg</td><td><strong>1.5 hrs</strong></td><td>CRITICAL</td><td>1243.33</td></tr>
+          <tr><td>4</td><td><strong>PKG-112</strong></td><td>KRMU Admissions</td><td>KRMU_CAMPUS</td><td>5 kg</td><td><strong>2.0 hrs</strong></td><td>HIGH</td><td>685.00</td></tr>
+          <tr><td>5</td><td><strong>PKG-102</strong></td><td>Aarav Sharma</td><td>CYBER_HUB</td><td>5 kg</td><td><strong>2.0 hrs</strong></td><td>HIGH</td><td>675.00</td></tr>
+          <tr><td>6</td><td><strong>PKG-106</strong></td><td>Pooja Gupta</td><td>UDYOG_VIHAR</td><td>7 kg</td><td><strong>2.5 hrs</strong></td><td>HIGH</td><td>640.00</td></tr>
+          <tr><td>7</td><td><strong>PKG-103</strong></td><td>Ananya Sen</td><td>GOLF_COURSE_ROAD</td><td>12 kg</td><td>3.0 hrs</td><td>HIGH</td><td>661.67</td></tr>
+          <tr><td>8</td><td><strong>PKG-105</strong></td><td>Rohan Mehra</td><td>SECTOR_29</td><td>4 kg</td><td>4.0 hrs</td><td>MEDIUM</td><td>295.00</td></tr>
+          <tr><td>9</td><td><strong>PKG-110</strong></td><td>Aditya Kapoor</td><td>RAJIV_CHOWK</td><td>9 kg</td><td>4.5 hrs</td><td>MEDIUM</td><td>284.44</td></tr>
+          <tr><td>10</td><td><strong>PKG-107</strong></td><td>Vikram Malhotra</td><td>SOHNA_ROAD</td><td>10 kg</td><td>5.0 hrs</td><td>MEDIUM</td><td>290.00</td></tr>
+          <tr><td>11</td><td><strong>PKG-111</strong></td><td>Sunita Joshi</td><td>CYBER_HUB</td><td>2 kg</td><td>6.0 hrs</td><td>LOW</td><td>113.33</td></tr>
+          <tr><td>12</td><td><strong>PKG-108</strong></td><td>Auto Parts Co.</td><td>MANESAR_HUB</td><td>15 kg</td><td>8.0 hrs</td><td>LOW</td><td>155.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <img src="charts/sorting_comparison.png" alt="Sorting Benchmark">
+    <div class="chart-caption">Figure 1: Benchmark Runtime Comparison &mdash; MergeSort vs QuickSort vs HeapSort across N = 10 to 2000</div>
+  </div>
+
+  <div class="qa-block">
+    <div class="question">Q6: Show the Dynamic Programming 0/1 Knapsack recurrence and state table working.</div>
+    <div class="answer">
+      <p>Given vehicle capacity <strong>W = 35 kg</strong>, the DP recurrence formula is:</p>
+      <pre>DP[i][w] = DP[i-1][w]                                    if weight[i-1] > w
+DP[i][w] = max(DP[i-1][w], DP[i-1][w - weight[i-1]] + val) otherwise</pre>
+      
+      <p><strong>Actual Program Output &mdash; DP Table Snippet (First 8 items, weights 0 to 10 kg):</strong></p>
+      <pre>Item (w, v)       | w=0   w=1   w=2   w=3    w=4    w=5    w=6    w=7    w=8    w=9    w=10 
+--------------------------------------------------------------------------------------------
+Base (0, 0)       |   0     0     0     0      0      0      0      0      0      0      0   
+1. PKG-104 (6k,1350)| 0     0     0     0      0      0   1350   1350   1350   1350   1350 
+2. PKG-101 (8k,1253)| 0     0     0     0      0      0   1350   1350   1350   1350   1350 
+3. PKG-109 (3k,1243)| 0     0     0  1243   1243   1243   1350   1350   1350   2593   2593 
+4. PKG-112 (5k, 685)| 0     0     0  1243   1243   1243   1350   1350   1928   2593   2593 
+5. PKG-102 (5k, 675)| 0     0     0  1243   1243   1243   1350   1350   1928   2593   2593 
+6. PKG-106 (7k, 640)| 0     0     0  1243   1243   1243   1350   1350   1928   2593   2593 
+7. PKG-103 (12k,662)| 0     0     0  1243   1243   1243   1350   1350   1928   2593   2593 
+8. PKG-105 (4k, 295)| 0     0     0  1243   1243   1243   1350   1538   1928   2593   2593 </pre>
+
+      <p><strong>Optimal Packing Plan (Reconstructed via Backtracking):</strong></p>
+      <ul>
+        <li><code>PKG-104</code> (Medanta) &mdash; 6 kg, Critical Tier (Score: 1350.00)</li>
+        <li><code>PKG-101</code> (KRMU Campus) &mdash; 8 kg, Critical Tier (Score: 1253.33)</li>
+        <li><code>PKG-109</code> (IFFCO Chowk) &mdash; 3 kg, Critical Tier (Score: 1243.33)</li>
+        <li><code>PKG-112</code> (KRMU Campus) &mdash; 5 kg, High Tier (Score: 685.00)</li>
+        <li><code>PKG-102</code> (Cyber Hub) &mdash; 5 kg, High Tier (Score: 675.00)</li>
+        <li><code>PKG-106</code> (Udyog Vihar) &mdash; 7 kg, High Tier (Score: 640.00)</li>
+      </ul>
+      <p><strong>Total Loaded Weight:</strong> 34 kg / 35 kg (<strong>97.14% utilization</strong>)<br>
+      <strong>Total Value Delivered:</strong> <strong>5,846.66 points</strong></p>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <img src="charts/knapsack_scaling.png" alt="Knapsack Scaling">
+    <div class="chart-caption">Figure 2: Dynamic Programming Pseudo-Polynomial Scaling O(N · W) across varying capacities</div>
+  </div>
+
+  <div class="qa-block">
+    <div class="question">Q7: Why does Greedy Fractional Knapsack fail for courier boxes? Give a numerical counter-example.</div>
+    <div class="answer">
+      <p>Greedy sorting by ratio <code>v / w</code> works when items can be sliced into fractions. For discrete indivisible parcels, greedy can get stuck in sub-optimal solutions.</p>
+      <p><strong>Counter-Example:</strong> Capacity <strong>W = 50 kg</strong>. Three parcels:</p>
+      <ul>
+        <li>Parcel A: 10 kg, ₹60 &rarr; Ratio = <strong>6.0</strong></li>
+        <li>Parcel B: 20 kg, ₹100 &rarr; Ratio = <strong>5.0</strong></li>
+        <li>Parcel C: 30 kg, ₹120 &rarr; Ratio = <strong>4.0</strong></li>
+      </ul>
+      <p><strong>Greedy Result:</strong> Takes Parcel A (10 kg), then Parcel B (20 kg). Remaining space is 20 kg. Parcel C needs 30 kg and cannot fit. Total value = <strong>₹160</strong>.</p>
+      <p><strong>Dynamic Programming Result:</strong> Takes Parcel B (20 kg) + Parcel C (30 kg) = exactly 50 kg. Total value = <strong>₹220</strong>.</p>
+      <p><strong>Conclusion:</strong> Greedy delivers only 72.7% of optimal. Thus, DP is essential for real box filling.</p>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 3 ==================== -->
+  <div class="section-divider"></div>
+  <h1>Section 3: Graph Processing & Route Optimization (Phase 3 Working)</h1>
+
+  <div class="qa-block">
+    <div class="question">Q8: How is Dijkstra's algorithm implemented and how are shortest paths formed?</div>
+    <div class="answer">
+      <p>The road network is an <strong>Adjacency List</strong>. Dijkstra's algorithm uses a <strong>Min-Heap (Priority Queue)</strong> to iteratively settle the closest node and relax adjacent road edges in <strong>O((V + E) log V)</strong> time.</p>
+      <p><strong>Shortest Paths Calculated from DEPOT_SECTOR_18:</strong></p>
+      <ul>
+        <li>To <code>UDYOG_VIHAR</code>: 3.20 km (Direct)</li>
+        <li>To <code>CYBER_HUB</code>: 6.00 km (Via <code>UDYOG_VIHAR</code>)</li>
+        <li>To <code>IFFCO_CHOWK</code>: 4.50 km (Direct)</li>
+        <li>To <code>MEDANTA_MEDICITY</code>: 12.00 km (Via <code>IFFCO_CHOWK &rarr; RAJIV_CHOWK</code>)</li>
+        <li>To <code>KRMU_CAMPUS</code>: 29.50 km (Via <code>IFFCO_CHOWK &rarr; RAJIV_CHOWK &rarr; SOHNA_ROAD</code>)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="question">Q9: Show the final delivery tour working (Sequence, Kilometers, Duration, and Road Junctions).</div>
+    <div class="answer">
+      <p>The TSP engine combines <strong>Nearest-Neighbor Greedy</strong> with <strong>2-Opt Local Search</strong> edge-swapping to avoid crossing lines:</p>
+      
+      <table>
+        <thead>
+          <tr>
+            <th>Leg</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Distance</th>
+            <th>Est. Duration</th>
+            <th>Actual Road Path Driven</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Leg 1</td><td><code>DEPOT_SECTOR_18</code></td><td><code>UDYOG_VIHAR</code></td><td>3.20 km</td><td>11.4 mins</td><td>DEPOT &rarr; UDYOG_VIHAR</td></tr>
+          <tr><td>Leg 2</td><td><code>UDYOG_VIHAR</code></td><td><code>CYBER_HUB</code></td><td>2.80 km</td><td>10.6 mins</td><td>UDYOG_VIHAR &rarr; CYBER_HUB</td></tr>
+          <tr><td>Leg 3</td><td><code>CYBER_HUB</code></td><td><code>IFFCO_CHOWK</code></td><td>4.00 km</td><td>13.0 mins</td><td>CYBER_HUB &rarr; IFFCO_CHOWK</td></tr>
+          <tr><td>Leg 4</td><td><code>IFFCO_CHOWK</code></td><td><code>MEDANTA_MEDICITY</code></td><td>7.50 km</td><td>20.0 mins</td><td>IFFCO_CHOWK &rarr; RAJIV_CHOWK &rarr; MEDANTA</td></tr>
+          <tr><td>Leg 5</td><td><code>MEDANTA_MEDICITY</code></td><td><code>KRMU_CAMPUS</code></td><td>18.50 km</td><td>42.0 mins</td><td>MEDANTA &rarr; SOHNA_ROAD &rarr; KRMU_CAMPUS</td></tr>
+          <tr><td>Leg 6</td><td><code>KRMU_CAMPUS</code></td><td><code>DEPOT_SECTOR_18</code></td><td>29.50 km</td><td>59.0 mins</td><td>KRMU &rarr; SOHNA_ROAD &rarr; RAJIV_CHOWK &rarr; IFFCO &rarr; DEPOT</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>Total Trip Distance:</strong> <strong>65.50 km</strong><br>
+      <strong>Total Estimated Duration:</strong> <strong>156.0 minutes (2.6 hours)</strong> (including 5 min drop-off per customer stop)<br>
+      <strong>Optimality:</strong> Verified against an exact brute-force permutation solver of all 120 possible tours; <strong>65.50 km is the true global minimum (100% optimal)</strong>.</p>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <img src="charts/route_map_visualization.png" alt="Route Map Visualization">
+    <div class="chart-caption">Figure 3: Delivery Tour Map &mdash; Road network mesh, central depot (red), customer hubs (blue), and directed delivery cycle</div>
+  </div>
+
+  <div class="chart-card">
+    <img src="charts/routing_performance.png" alt="Routing Performance">
+    <div class="chart-caption">Figure 4: Routing Runtime Scaling &mdash; Dijkstra APSP &amp; Heuristic TSP O(k&sup2;) vs Exponential Brute-Force O(k!)</div>
+  </div>
+
+  <!-- ==================== SECTION 4 ==================== -->
+  <div class="section-divider"></div>
+  <h1>Section 4: Complexity, Testing & Viva Defense</h1>
+
+  <div class="qa-block">
+    <div class="question">Q10: What are the time and space complexities of every phase?</div>
+    <div class="answer">
+      <table>
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Algorithm</th>
+            <th>Time Complexity</th>
+            <th>Space Complexity</th>
+            <th>Theoretical Rationale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Prioritization</strong></td>
+            <td>MergeSort</td>
+            <td><strong>&Theta;(N log N)</strong></td>
+            <td><strong>O(N)</strong></td>
+            <td>Divides list in half log N times; merges N elements at each tree depth.</td>
+          </tr>
+          <tr>
+            <td><strong>Box Packing</strong></td>
+            <td>0/1 Knapsack DP</td>
+            <td><strong>O(N &times; W)</strong></td>
+            <td><strong>O(N &times; W)</strong> or <strong>O(W)</strong></td>
+            <td>Populates state matrix of items N and integer weights W.</td>
+          </tr>
+          <tr>
+            <td><strong>Shortest Paths</strong></td>
+            <td>Dijkstra (Min-Heap)</td>
+            <td><strong>O((V + E) log V)</strong></td>
+            <td><strong>O(V)</strong></td>
+            <td>Pushes and pops vertices from priority queue; relaxes all outgoing edges.</td>
+          </tr>
+          <tr>
+            <td><strong>Delivery Route</strong></td>
+            <td>Nearest Neighbor + 2-Opt</td>
+            <td><strong>O(k&sup2;)</strong></td>
+            <td><strong>O(k)</strong></td>
+            <td>Evaluates distance to k unvisited stops; 2-Opt iteratively swaps pairs of edges.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <img src="charts/pipeline_breakdown.png" alt="Pipeline Latency Breakdown">
+    <div class="chart-caption">Figure 5: Latency Percentage Breakdown across the Four Algorithmic Stages</div>
+  </div>
+
+  <div class="qa-block">
+    <div class="question">Q11: How does the system perform on larger test datasets?</div>
+    <div class="answer">
+      <p>Automated empirical benchmarks across varying problem sizes:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Parcels (N)</th>
+            <th>Capacity (W)</th>
+            <th>Stops (k)</th>
+            <th>Total Pipeline Runtime</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Small (Demo)</td><td>12</td><td>35 kg</td><td>6</td><td><strong>0.18 ms</strong></td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+          <tr><td>Medium</td><td>50</td><td>60 kg</td><td>10</td><td><strong>0.68 ms</strong></td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+          <tr><td>Large (Stress)</td><td>200</td><td>150 kg</td><td>25</td><td><strong>2.76 ms</strong></td><td><span class="badge-pass">PASS (100%)</span></td></tr>
+        </tbody>
+      </table>
+      <p>The entire pipeline executes in under 3 milliseconds even for 200 parcels, demonstrating exceptional algorithmic scalability.</p>
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="question">Q12: How would you answer live code modification questions in the viva?</div>
+    <div class="answer">
+      <ul>
+        <li><strong>Sort by monetary price instead of deadline:</strong> In <code>main.py</code>, pass <code>key=lambda p: -p.item_value</code> to <code>ParcelSorter.merge_sort</code>.</li>
+        <li><strong>Change vehicle payload limit:</strong> Run <code>python main.py --capacity 50</code> or use Option 6 in the interactive CLI.</li>
+        <li><strong>Test an unseen input file:</strong> Run <code>python main.py --dataset unseen.json --capacity 40</code>.</li>
+        <li><strong>Zero or negative capacity edge case:</strong> Guard clause in <code>src/knapsack.py</code> returns an empty packing plan without crashing.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa-block">
+    <div class="question">Q13: How do you run the complete project and view the charts?</div>
+    <div class="answer">
+      <pre># 1. Run the full pipeline demonstration
+python main.py --demo
+
+# 2. Run the unit test suite (12 tests pass in 0.002s)
+python -m unittest discover tests -v
+
+# 3. Open the interactive menu
+python main.py --interactive
+
+# 4. Re-run benchmarks and generate high-resolution PNG charts
+python main.py --benchmark</pre>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

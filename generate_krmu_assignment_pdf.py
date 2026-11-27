@@ -8,7 +8,7 @@ import subprocess
 import fitz
 
 def main():
-    html_file = os.path.abspath("KRMU_DAA_CAPSTONE_ASSIGNMENT.html")
+    html_file = os.path.abspath("KRMU_COMPILED_FOR_PRINT.html")
     pdf_file = os.path.abspath("Mini_Courier_Planner_Capstone_Report.pdf")
 
     chrome_path = r"C:\Program Files\Google\Chrome\Application\chrome.exe"

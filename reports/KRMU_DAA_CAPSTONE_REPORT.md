@@ -17,13 +17,13 @@
                     An Integrated System for Package Prioritization, Box Filling,
                     and Route Optimization
 
-    SUBMITTED TO  : Dr. Shweta Agarwal
+    SUBMITTED TO  : Mrs. Shweta Aggarwal
                     Associate Professor / Faculty of DAA
                     School of Engineering & Technology
                     K.R. Mangalam University
 
-    SUBMITTED BY  : [Student Name]
-    ROLL NUMBER   : [Roll Number / Enrollment ID]
+    SUBMITTED BY  : Surya Rao
+    ROLL NUMBER   : 2501730243
     PROGRAMME     : B.Tech Computer Science & Engineering
     SEMESTER      : V (Fifth Semester)
     ACADEMIC YEAR : 2026 – 2027
@@ -39,29 +39,29 @@
 
 ## CANDIDATE'S DECLARATION
 
-I hereby declare that the work presented in this Capstone Project Report titled **"Mini-Courier Planner"** submitted to the Department of Computer Science & Engineering, **K.R. Mangalam University**, Gurugram, is an authentic record of my own work carried out under the supervision and guidance of **Dr. Shweta Agarwal**.
+I hereby declare that the work presented in this Capstone Project Report titled **"Mini-Courier Planner"** submitted to the Department of Computer Science & Engineering, **K.R. Mangalam University**, Gurugram, is an authentic record of my own work carried out under the supervision and guidance of **Mrs. Shweta Aggarwal**.
 
 The code, algorithm implementations, numerical traces, and documentation have been prepared in compliance with the academic integrity guidelines of the University.
 
 <br>
 
 **Student Signature:** ___________________________  
-**Student Name:** [Student Name]  
-**Roll Number:** [Roll Number]  
+**Student Name:** Surya Rao  
+**Roll Number:** 2501730243  
 **Date:** November 27, 2026  
 
 ---
 
 ## CERTIFICATE OF APPROVAL
 
-This is to certify that the Capstone Project titled **"Mini-Courier Planner"** submitted by **[Student Name]** (Roll No: **[Roll Number]**) in partial fulfillment of the requirements for the award of the degree of **Bachelor of Technology in Computer Science & Engineering** from **K.R. Mangalam University**, Gurugram, is a bona fide record of the work carried out under my supervision.
+This is to certify that the Capstone Project titled **"Mini-Courier Planner"** submitted by **Surya Rao** (Roll No: **2501730243**) in partial fulfillment of the requirements for the award of the degree of **Bachelor of Technology in Computer Science & Engineering** from **K.R. Mangalam University**, Gurugram, is a bona fide record of the work carried out under my supervision.
 
 The project demonstrates satisfactory implementation, algorithm analysis, working traces, and performance evaluation as prescribed in the curriculum of **Design & Analysis of Algorithms (`ETCCDA302`)**.
 
 <br>
 <br>
 
-**Dr. Shweta Agarwal**  
+**Mrs. Shweta Aggarwal**  
 Faculty In-Charge / Project Evaluator  
 School of Engineering & Technology  
 K.R. Mangalam University, Gurugram  

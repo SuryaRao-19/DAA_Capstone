@@ -1,11 +1,14 @@
 # 📦 Mini-Courier Planner: Intelligent Logistics & Delivery Optimization System
 
 > **Capstone Assignment — Design & Analysis of Algorithms (`ETCCDA302`)**  
+> **Student:** Surya Rao (University Roll No: `2501730243`)  
+> **Programme & Section:** B.Tech CSE AI/ML – Section A (Batch 2025–2029)  
 > **Institution:** K.R. Mangalam University, Gurugram, Haryana  
-> **Department:** Department of Computer Science & Engineering (B.Tech CSE)  
-> **Faculty Mentor:** Dr. Shweta Agarwal  
+> **Department:** Department of Computer Science & Engineering (SOET)  
+> **Faculty In-Charge / Guide:** Mrs. Shweta Aggarwal  
 > **Marks Evaluation:** 100 Marks (Scaled to 10 Marks Formative Assessment)  
-> **Course Outcomes Covered:** CO1, CO2, CO3, CO4 | Bloom's Level: L5 (Create / Evaluate)
+> **Course Outcomes Covered:** CO1, CO2, CO3, CO4 | Bloom's Level: L5 (Create / Evaluate)  
+> **GitHub Repository:** [https://github.com/SuryaRao-19/DAA_Capstone](https://github.com/SuryaRao-19/DAA_Capstone)
 
 ---
 
