@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-Courier Planner — DAA Capstone Suite</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --radius: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.81rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--surface-subtle); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.77rem; }
+
+    .btn-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 20px 28px 36px;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: 1fr; padding: 16px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field { margin-bottom: 13px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field-value {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input:focus, textarea:focus { border-color: var(--primary); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--surface-subtle);
+    }
+
+    .switch-row:first-of-type { border-top: none; }
+
+    .switch-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details summary::after {
+      content: "+";
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+
+    details[open] summary::after { content: "−"; }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mini-grid .full { grid-column: 1 / -1; }
+
+    /* Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    /* KPI Row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.48rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 4px 0 2px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.3px;
+    }
+
+    .kpi-note {
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    .trip-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .trip-pill {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.79rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .trip-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Map + Route Section */
+    .map-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 1180px) {
+      .map-grid { grid-template-columns: 1fr; }
+    }
+
+    #network-svg {
+      width: 100%;
+      height: 410px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .map-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .map-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .map-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Legs List */
+    .legs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 445px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .leg-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .leg-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .leg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      gap: 8px;
+    }
+
+    .leg-meta {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover { background: var(--surface-subtle); }
+
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Tables */
+    .table-wrap {
+      overflow: auto;
+      max-height: 380px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.76rem;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #f8fafc; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .b-PACKED { background: var(--green-soft); color: var(--green); }
+    .b-DEFERRED { background: var(--surface-subtle); color: var(--text-muted); }
+    .b-CRITICAL { background: var(--red-soft); color: var(--red); }
+    .b-HIGH { background: var(--amber-soft); color: var(--amber); }
+    .b-MEDIUM { background: var(--primary-soft); color: var(--primary); }
+    .b-LOW { background: var(--surface-subtle); color: var(--text-secondary); }
+
+    .dp-cell {
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.75rem;
+    }
+
+    .dp-trace {
+      background: var(--green-soft) !important;
+      color: var(--green);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px #86efac;
+    }
+
+    /* Comparison Cards & Grids */
+    .sub-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sub-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .sub-grid-3, .sub-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .stat-box .lbl { font-size: 0.75rem; color: var(--text-muted); }
+    .stat-box .val { font-size: 1.15rem; font-weight: 700; margin: 3px 0; }
+    .stat-box .sub { font-size: 0.76rem; color: var(--text-secondary); }
+
+    /* Clean Bars & Line Charts */
+    .bar-row { margin-bottom: 11px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--surface);
+    }
+
+    .chart-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 190px;
+      display: block;
+    }
+
+    /* Pipeline Flow */
+    .pipeline-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .pipeline-flow { grid-template-columns: 1fr 1fr; }
+    }
+
+    .stage-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--bg);
+    }
+
+    .stage-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stage-title {
+      font-size: 0.88rem;
+      font-weight: 650;
+      margin: 4px 0;
+    }
+
+    .stage-detail {
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    /* Info Callouts & Formula Pills */
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .info-box strong { color: var(--text); }
+
+    .formula {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--text);
+      margin: 2px 0;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: var(--bg);
+    }
+
+    .faq-item summary {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .faq-item p {
+      margin: 8px 0 2px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+    }
+
+    .edge-hit { cursor: pointer; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media print {
+      .sidebar, .topbar-actions, .map-toolbar, #manifest-filters, .btn { display: none !important; }
+      .container { grid-template-columns: 1fr; padding: 0; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">MC</div>
+      <div>
+        <h1>Mini-Courier Planner</h1>
+        <p>K.R. Mangalam University · DAA Capstone (ETCCDA302) · Dynamic Optimization Suite</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="/" style="text-decoration:none;">&larr; Overview Report</a>
+      <button class="btn" id="btn-open-import">Import JSON</button>
+      <button class="btn" id="btn-print">Print Report</button>
+      <button class="btn" id="btn-export-csv">Export CSV</button>
+      <button class="btn" id="btn-export-json">Export JSON</button>
+      <button class="btn btn-primary" id="btn-rerun">Re-Optimize</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Configuration</h2>
+        </div>
+
+        <div class="field">
+          <label class="field-label"><span>Dataset</span></label>
+          <select id="ctrl-dataset">
+            <option value="sample">Sample (12 parcels)</option>
+            <option value="medium">Medium (50 parcels)</option>
+            <option value="large">Large (200 parcels)</option>
+            <option value="random">Random Batch (Live)</option>
+          </select>
+        </div>
+
+        <div class="field" id="random-controls" style="display:none;">
+          <label class="field-label">
+            <span>Random Count</span>
+            <span class="field-value" id="lbl-random-count">18</span>
+          </label>
+          <input type="range" id="ctrl-random-count" min="5" max="100" value="18" />
+          <button class="btn btn-sm" style="width:100%; margin-top:6px; justify-content:center;" id="btn-regen-random">
+            New Random Batch
+          </button>
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>Vehicle Capacity</span>
+            <span class="field-value" id="lbl-capacity">35 kg</span>
+          </label>
+          <input type="range" id="ctrl-capacity" min="10" max="120" step="1" value="35" />
+        </div>
+
+        <div class="field">
+          <label class="field-label">
+            <span>Average Speed</span>
+            <span class="field-value" id="lbl-speed">30 km/h</span>
+          </label>
+          <input type="range" id="ctrl-speed" min="15" max="70" step="5" value="30" />
+        </div>
+
+        <div class="field">
+          <label class="field-label"><span>Depot</span></label>
+          <select id="ctrl-depot"></select>
+        </div>
+
+        <div class="field">
+          <label class="field-label"><span>Sorting Algorithm</span></label>
+          <select id="ctrl-sort">
+            <option value="MergeSort">MergeSort (Stable)</option>
+            <option value="QuickSort">QuickSort (Median-of-3)</option>
+            <option value="HeapSort">HeapSort (In-place)</option>
+          </select>
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="switch-row">
+          <span>2-Opt Route Refinement</span>
+          <input type="checkbox" id="ctrl-2opt" checked />
+        </label>
+        <label class="switch-row">
+          <span>Exact TSP (&le; 8 stops)</span>
+          <input type="checkbox" id="ctrl-exact" />
+        </label>
+        <label class="switch-row">
+          <span>Multi-Trip Dispatch</span>
+          <input type="checkbox" id="ctrl-multitrip" />
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h2 class="card-title">Road Traffic</h2>
+          <span class="card-subtitle" id="traffic-summary">Clear</span>
+        </div>
+        <p style="margin:0 0 10px; font-size:0.78rem; color:var(--text-muted);">
+          Click any road on the map to cycle Clear &rarr; Congested &rarr; Blocked.
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-sm" id="btn-rush-hour" style="justify-content:center;">Rush Hour</button>
+          <button class="btn btn-sm" id="btn-clear-traffic" style="justify-content:center;">Clear Roads</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <details>
+          <summary>Add Custom Parcel</summary>
+          <div class="mini-grid">
+            <input class="full" type="text" id="add-customer" placeholder="Customer name" />
+            <select id="add-dest" class="full"></select>
+            <input type="number" id="add-weight" min="1" max="100" value="4" title="Weight (kg)" />
+            <select id="add-priority">
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH" selected>HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+            <input type="number" id="add-deadline" min="0.5" max="12" step="0.5" value="1.5" title="Deadline (hrs)" />
+            <input type="number" id="add-value" min="50" max="5000" step="50" value="900" title="Item value" />
+            <button class="btn btn-primary btn-sm full" style="justify-content:center;" id="btn-add-parcel">
+              + Add Parcel
+            </button>
+            <button class="btn btn-sm full" id="btn-reset-custom" style="display:none; justify-content:center;">
+              Reset Custom Dataset
+            </button>
+          </div>
+        </details>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <div class="card" style="padding:12px 16px;">
+        <details>
+          <summary>How This System Works (4-Stage DAA Pipeline Guide)</summary>
+          <div style="margin-top:10px; font-size:0.81rem; color:var(--text-secondary); line-height:1.55;">
+            A courier depot receives parcels with different weights, deadlines, and priority tiers, while operating a van with a limited payload capacity <strong>W</strong> on a city road network with live traffic:
+            <ol style="margin:6px 0 0 18px; padding:0;">
+              <li><strong>Intake &amp; Sorting (O(N log N)):</strong> Ranks parcels by <em>Earliest Deadline First</em>, breaking ties by a weighted <em>Composite Priority Score</em>.</li>
+              <li><strong>Box Filling — 0/1 Knapsack DP (O(N · W)):</strong> Selects the exact subset of whole parcels that maximizes delivered priority value without exceeding vehicle capacity <strong>W</strong>.</li>
+              <li><strong>Road Graph — Dijkstra's Algorithm (O((V + E) log V)):</strong> Computes shortest physical road routes between selected stops using live traffic multipliers and road closures.</li>
+              <li><strong>Tour Optimization — TSP (O(V²)):</strong> Orders stops into a closed round-trip using Nearest-Neighbor + 2-Opt edge swaps (and compares against Exact Brute-Force OPT when &le; 8 stops).</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+
+      <section class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Parcels Packed</div>
+          <div class="kpi-value" id="kpi-packed">-</div>
+          <div class="kpi-note" id="kpi-packed-sub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Payload Utilization</div>
+          <div class="kpi-value" id="kpi-util">-</div>
+          <div class="kpi-note" id="kpi-util-sub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Route Distance</div>
+          <div class="kpi-value" id="kpi-dist">-</div>
+          <div class="kpi-note" id="kpi-dist-sub">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Estimated Time</div>
+          <div class="kpi-value" id="kpi-time">-</div>
+          <div class="kpi-note" id="kpi-time-sub">-</div>
+        </div>
+      </section>
+
+      <div class="trip-strip" id="trip-bar" style="display:none;"></div>
+
+      <section class="map-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Delivery Route Map</h2>
+              <span class="card-subtitle" id="route-algo-tag">-</span>
+            </div>
+            <span class="card-subtitle" id="sim-status">Ready at Depot</span>
+          </div>
+
+          <svg id="network-svg" viewBox="0 0 800 480"></svg>
+
+          <div class="map-legend">
+            <span><i class="dot" style="background:#dc2626;"></i> Depot</span>
+            <span><i class="dot" style="background:#2563eb;"></i> Scheduled Stop</span>
+            <span><i class="dot" style="background:#94a3b8;"></i> Other Hub</span>
+            <span><i class="dot" style="background:#d97706;"></i> Congested Road</span>
+            <span><i class="dot" style="background:#16a34a;"></i> Courier Van</span>
+          </div>
+
+          <div class="map-toolbar">
+            <div class="map-controls">
+              <button class="btn btn-primary btn-sm" id="btn-sim-play">Play</button>
+              <button class="btn btn-sm" id="btn-sim-pause">Pause</button>
+              <button class="btn btn-sm" id="btn-sim-step">Step</button>
+              <button class="btn btn-sm" id="btn-sim-reset">Reset</button>
+            </div>
+            <div class="map-controls">
+              <span class="card-subtitle">Playback:</span>
+              <select id="sim-speed" style="width:auto; padding:4px 8px; font-size:0.78rem;">
+                <option value="1">1x</option>
+                <option value="2" selected>2x</option>
+                <option value="4">4x</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Route Schedule</h2>
+            <span class="card-subtitle" id="stops-count">-</span>
+          </div>
+          <div class="legs-list" id="legs-list"></div>
+        </div>
+      </section>
+
+      <!-- FULL DAA TABS -->
+      <section class="card">
+        <div class="tab-bar">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="tab-manifest">Parcel Manifest</button>
+            <button class="tab-btn" data-tab="tab-dp">Knapsack DP &amp; Greedy</button>
+            <button class="tab-btn" data-tab="tab-graph">Dijkstra &amp; TSP</button>
+            <button class="tab-btn" data-tab="tab-bench">Scaling Benchmarks</button>
+            <button class="tab-btn" data-tab="tab-daa">DAA Summary</button>
+          </div>
+          <div id="manifest-filters" style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-active" data-filter="all">All</button>
+            <button class="btn btn-sm" data-filter="packed">Packed</button>
+            <button class="btn btn-sm" data-filter="deferred">Deferred</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: MANIFEST -->
+        <div class="tab-pane active" id="tab-manifest">
+          <div class="info-box">
+            <strong>Stage 1 — Multi-Criteria Prioritization:</strong> Parcels are sorted by <span class="formula">deadline_hours (ascending)</span> with tie-breaker <span class="formula">-composite_score (descending)</span>.
+            Composite Score combines tier weight (<span class="formula">CRITICAL=1000, HIGH=500, MEDIUM=200, LOW=50</span>), item value (<span class="formula">0.1 × value</span>), and deadline urgency (<span class="formula">20 × max(0.1, 10 / max(0.5, deadline))</span>).
+          </div>
+          <div class="pill-row" id="manifest-summary"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ID</th>
+                  <th>Status</th>
+                  <th>Customer</th>
+                  <th>Destination</th>
+                  <th>Priority</th>
+                  <th>Deadline</th>
+                  <th>Weight</th>
+                  <th>Score</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="manifest-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: KNAPSACK DP & GREEDY -->
+        <div class="tab-pane" id="tab-dp">
+          <div class="info-box">
+            <strong>Stage 2 — 0/1 Knapsack Optimal Substructure:</strong> Because boxes cannot be split, we solve <span class="formula">DP[i][w] = max(DP[i-1][w], DP[i-1][w - w_i] + v_i)</span> when <span class="formula">w_i &le; w</span>.
+            Backtracking from <span class="formula">DP[N][W]</span> (highlighted in green) recovers the exact packed parcels. Complexity is <strong>O(N · W)</strong> (pseudo-polynomial because <em>W</em> is numeric capacity, i.e., <em>O(N · 2^b)</em> in input bits).
+          </div>
+          <div class="sub-grid-3" id="dp-cards"></div>
+          <div class="card-header" style="margin-bottom:8px;">
+            <span class="card-title" style="font-size:0.86rem;">2D Dynamic Programming State Table</span>
+            <span class="card-subtitle" style="color:var(--green); font-weight:500;">Green cells = Optimal backtracking trace</span>
+          </div>
+          <div class="table-wrap" id="dp-table-container" style="margin-bottom:16px;"></div>
+
+          <details>
+            <summary>Greedy Fractional Knapsack Allocation (Why Greedy Fails for Discrete Parcels)</summary>
+            <div class="table-wrap" style="margin-top:10px;" id="greedy-table-container"></div>
+          </details>
+        </div>
+
+        <!-- TAB 3: DIJKSTRA & TSP -->
+        <div class="tab-pane" id="tab-graph">
+          <div class="info-box">
+            <strong>Stage 3 &amp; 4 — Shortest Paths &amp; Metric TSP:</strong> Each road edge uses effective cost <span class="formula">distance_km × traffic_multiplier</span> (blocked roads are skipped).
+            Min-Heap Dijkstra runs from each scheduled stop to build an All-Pairs Shortest Path (APSP) matrix that satisfies the <strong>Triangle Inequality</strong>. Nearest-Neighbor constructs a greedy tour in <strong>O(V²)</strong>, and <strong>2-Opt</strong> eliminates crossing paths whenever <span class="formula">D(u1,u2) + D(v1,v2) &lt; D(u1,v1) + D(u2,v2)</span>.
+          </div>
+          <div class="sub-grid-3" id="tsp-cards"></div>
+
+          <div class="sub-grid-2">
+            <div class="stat-box" style="background:var(--surface);">
+              <div class="card-header" style="margin-bottom:10px;">
+                <span class="card-title" style="font-size:0.86rem;">Interactive Dijkstra Path Finder</span>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                <div>
+                  <label class="field-label"><span>From Node</span></label>
+                  <select id="dijk-from"></select>
+                </div>
+                <div>
+                  <label class="field-label"><span>To Node</span></label>
+                  <select id="dijk-to"></select>
+                </div>
+              </div>
+              <div id="dijk-result" style="font-size:0.83rem; color:var(--text-secondary);"></div>
+            </div>
+
+            <div>
+              <div class="card-header" style="margin-bottom:8px;">
+                <span class="card-title" style="font-size:0.86rem;">All-Pairs Shortest Path Matrix (km)</span>
+              </div>
+              <div class="table-wrap" id="apsp-container" style="max-height:240px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: SCALING BENCHMARKS -->
+        <div class="tab-pane" id="tab-bench">
+          <div class="sub-grid-2" style="margin-bottom:18px;">
+            <div class="chart-box">
+              <h4>Current Batch Sorting Comparison</h4>
+              <div id="bench-sort"></div>
+            </div>
+            <div class="chart-box">
+              <h4>Current Trip Pipeline Latency Breakdown</h4>
+              <div id="bench-pipeline"></div>
+            </div>
+          </div>
+
+          <div class="card-header">
+            <div>
+              <span class="card-title" style="font-size:0.88rem;">Multi-Scale Empirical Sweeps</span>
+              <span class="card-subtitle" style="display:block;">Run live scaling tests across Sorting, Knapsack DP, and Routing algorithms</span>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-run-sweep">Run Live Scaling Sweep</button>
+          </div>
+          <div class="sub-grid-3" id="sweep-charts">
+            <div class="chart-box" style="grid-column:1 / -1; text-align:center; color:var(--text-muted); padding:26px;">
+              Click <strong>Run Live Scaling Sweep</strong> to benchmark O(N log N), O(N·W), and O(V²) vs O(V!) in real time.
+            </div>
+          </div>
+          <div class="info-box" style="margin-top:14px; margin-bottom:0;">
+            <strong>What to Observe in Empirical Scaling:</strong>
+            (1) <strong>Sorting:</strong> QuickSort often outperforms MergeSort in wall-clock time due to in-place cache locality despite identical <em>O(N log N)</em> average complexity.
+            (2) <strong>Knapsack DP:</strong> Runtime grows linearly with both <em>N</em> and capacity <em>W</em>; 1D DP matches 2D DP value while reducing space from <em>O(N·W)</em> to <em>O(W)</em>.
+            (3) <strong>Routing:</strong> Heuristic NN + 2-Opt stays sub-millisecond, whereas Exact Brute-Force <em>O(k!)</em> explodes exponentially past 7 stops.
+          </div>
+        </div>
+
+        <!-- TAB 5: DAA SUMMARY -->
+        <div class="tab-pane" id="tab-daa">
+          <div class="pipeline-flow" id="daa-pipeline-cards"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th>Algorithm</th>
+                  <th>Paradigm</th>
+                  <th>Time Complexity</th>
+                  <th>Space Complexity</th>
+                  <th>Optimality</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Phase 2</td>
+                  <td>MergeSort / QuickSort / HeapSort</td>
+                  <td>Divide &amp; Conquer / Heap</td>
+                  <td>O(N log N)</td>
+                  <td>O(N) / O(log N) / O(1)</td>
+                  <td>Exact Total Order</td>
+                </tr>
+                <tr>
+                  <td>Phase 2</td>
+                  <td>0/1 Knapsack (2D &amp; 1D)</td>
+                  <td>Dynamic Programming</td>
+                  <td>O(N · W) (Pseudo-polynomial)</td>
+                  <td>O(N · W) / O(W)</td>
+                  <td>Exact Global Optimum</td>
+                </tr>
+                <tr>
+                  <td>Phase 3</td>
+                  <td>Dijkstra's Algorithm (Min-Heap)</td>
+                  <td>Greedy Graph Search</td>
+                  <td>O(k · (V + E) log V)</td>
+                  <td>O(V + E)</td>
+                  <td>Exact Shortest Paths</td>
+                </tr>
+                <tr>
+                  <td>Phase 3</td>
+                  <td>Nearest-Neighbor + 2-Opt</td>
+                  <td>Greedy + Local Search</td>
+                  <td>O(V²) per pass</td>
+                  <td>O(V)</td>
+                  <td>2-Optimal Heuristic</td>
+                </tr>
+                <tr>
+                  <td>Phase 3</td>
+                  <td>Exact Permutation TSP</td>
+                  <td>Exhaustive Search</td>
+                  <td>O(V!)</td>
+                  <td>O(V)</td>
+                  <td>Exact OPT (for k &le; 8)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="faq-list">
+            <h3 class="card-title" style="margin-top:6px;">Viva Voce Key Concepts &amp; Explanations</h3>
+            <details class="faq-item">
+              <summary>1. Why use Dijkstra instead of Bellman-Ford or Floyd-Warshall?</summary>
+              <p>Road distances and traffic multipliers are strictly positive (&gt; 0), so negative-edge detection is not needed. Min-Heap Dijkstra runs in <strong>O((V + E) log V)</strong> versus Bellman-Ford's <strong>O(V · E)</strong>, and running Dijkstra only from the <em>k</em> active delivery stops is faster than Floyd-Warshall's <strong>O(V³)</strong> all-nodes sweep.</p>
+            </details>
+            <details class="faq-item">
+              <summary>2. Why is 0/1 Knapsack DP pseudo-polynomial instead of polynomial?</summary>
+              <p><strong>O(N · W)</strong> is polynomial in the numeric value of capacity <em>W</em>, but exponential in the bit-length of <em>W</em> (since <em>W = 2^b</em> for <em>b</em> input bits). That makes 0/1 Knapsack NP-complete in general, yet fast in practice for realistic courier capacities.</p>
+            </details>
+            <details class="faq-item">
+              <summary>3. Why does Greedy Fractional Knapsack fail here?</summary>
+              <p>Greedy picks items by value-to-weight ratio and cuts the last item into a fraction to fill remaining capacity. Real courier parcels are atomic (0 or 1), so fractional solutions are physically invalid; 0/1 DP guarantees the exact discrete optimum.</p>
+            </details>
+            <details class="faq-item">
+              <summary>4. Why is MergeSort stable, and why is QuickSort often faster in practice?</summary>
+              <p>MergeSort preserves relative arrival order for equal-key parcels (stable) using <em>O(N)</em> auxiliary memory. QuickSort (with Median-of-Three pivot selection to avoid <em>O(N²)</em> worst case) partitions in-place with <em>O(log N)</em> stack space, giving better CPU cache locality.</p>
+            </details>
+            <details class="faq-item">
+              <summary>5. How does 2-Opt improve Nearest-Neighbor TSP, and why is Approximation Ratio bounded?</summary>
+              <p>Because distances come from Dijkstra shortest paths, the distance matrix obeys the <strong>Triangle Inequality</strong> (<em>D(u,w) &le; D(u,v) + D(v,w)</em>). 2-Opt repeatedly uncrosses intersecting edge pairs when swapping reduces tour length, typically achieving an approximation ratio near <strong>1.00x–1.10x OPT</strong>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- IMPORT JSON MODAL -->
+  <div class="modal-backdrop" id="import-modal">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">Import Unseen Parcel Dataset (JSON)</h3>
+        <button class="btn btn-sm" id="btn-close-import">Close</button>
+      </div>
+      <div class="field">
+        <label class="field-label"><span>Upload a .json file</span></label>
+        <input type="file" id="import-file" accept=".json,application/json" />
+      </div>
+      <div class="field">
+        <label class="field-label"><span>Or paste JSON array of parcels</span></label>
+        <textarea id="import-textarea" rows="7" placeholder='[{"parcel_id":"TEST-1","customer_name":"Riya","destination":"CYBER_HUB","weight":5,"priority_level":"CRITICAL","deadline_hours":1.0,"item_value":900}]'></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" id="btn-cancel-import">Cancel</button>
+        <button class="btn btn-primary" id="btn-apply-import">Load &amp; Optimize</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      data: null,
+      activeTripIdx: 0,
+      manifestFilter: "all",
+      customParcels: null,
+      randomSeed: Math.floor(Math.random() * 100000),
+      trafficMode: "clear",
+      customEdges: {},
+      sim: {
+        playing: false,
+        legIdx: 0,
+        t: 0,
+        rafId: null,
+        lastTs: null,
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function edgeKey(u, v) {
+      return u < v ? `${u}|${v}` : `${v}|${u}`;
+    }
+
+    function shortHub(id) {
+      return id.replace("_SECTOR_18", "").replace("_MEDICITY", "").replace("_CAMPUS", "").replace("_HUB", "").replaceAll("_", " ");
+    }
+
+    async function init() {
+      const res = await fetch("/api/state");
+      const meta = await res.json();
+      const depotSel = $("ctrl-depot");
+      const destSel = $("add-dest");
+      const dijkFrom = $("dijk-from");
+      const dijkTo = $("dijk-to");
+
+      meta.network.nodes.forEach((n) => {
+        const makeOpt = (text, selected) => {
+          const o = document.createElement("option");
+          o.value = n.node_id;
+          o.textContent = text;
+          o.selected = selected;
+          return o;
+        };
+        depotSel.appendChild(makeOpt(n.name, n.node_id === "DEPOT_SECTOR_18"));
+        destSel.appendChild(makeOpt(n.name, n.node_id === "CYBER_HUB"));
+        dijkFrom.appendChild(makeOpt(shortHub(n.node_id), n.node_id === "DEPOT_SECTOR_18"));
+        dijkTo.appendChild(makeOpt(shortHub(n.node_id), n.node_id === "KRMU_CAMPUS"));
+      });
+
+      bindEvents();
+      applyUrlPresets();
+      await runPlan();
+    }
+
+    function applyUrlPresets() {
+      const params = new URLSearchParams(window.location.search);
+      const ds = params.get("dataset");
+      if (ds && ["sample", "medium", "large", "random"].includes(ds)) {
+        $("ctrl-dataset").value = ds;
+        $("random-controls").style.display = ds === "random" ? "block" : "none";
+      }
+      const cap = parseInt(params.get("capacity") || "", 10);
+      if (!Number.isNaN(cap) && cap >= 10 && cap <= 120) {
+        $("ctrl-capacity").value = cap;
+        $("lbl-capacity").textContent = `${cap} kg`;
+      }
+      const algo = params.get("algo");
+      if (algo && ["MergeSort", "QuickSort", "HeapSort"].includes(algo)) {
+        $("ctrl-sort").value = algo;
+      }
+      if (params.get("multitrip") === "1") {
+        $("ctrl-multitrip").checked = true;
+      }
+      if (params.get("traffic") === "random") {
+        state.trafficMode = "random";
+      }
+    }
+
+    function bindEvents() {
+      $("ctrl-dataset").addEventListener("change", () => {
+        const isRand = $("ctrl-dataset").value === "random";
+        $("random-controls").style.display = isRand ? "block" : "none";
+        state.customParcels = null;
+        $("btn-reset-custom").style.display = "none";
+        runPlan();
+      });
+
+      $("ctrl-random-count").addEventListener("input", () => {
+        $("lbl-random-count").textContent = $("ctrl-random-count").value;
+      });
+      $("ctrl-random-count").addEventListener("change", () => {
+        state.customParcels = null;
+        runPlan();
+      });
+
+      $("btn-regen-random").addEventListener("click", () => {
+        state.randomSeed = Math.floor(Math.random() * 1000000);
+        state.customParcels = null;
+        runPlan();
+        showToast("Generated new random batch");
+      });
+
+      $("ctrl-capacity").addEventListener("input", () => {
+        $("lbl-capacity").textContent = `${$("ctrl-capacity").value} kg`;
+      });
+      $("ctrl-capacity").addEventListener("change", runPlan);
+
+      $("ctrl-speed").addEventListener("input", () => {
+        $("lbl-speed").textContent = `${$("ctrl-speed").value} km/h`;
+      });
+      $("ctrl-speed").addEventListener("change", runPlan);
+
+      ["ctrl-depot", "ctrl-sort", "ctrl-2opt", "ctrl-exact", "ctrl-multitrip"].forEach((id) => {
+        $(id).addEventListener("change", runPlan);
+      });
+
+      $("btn-rerun").addEventListener("click", runPlan);
+      $("btn-print").addEventListener("click", () => window.print());
+
+      $("btn-rush-hour").addEventListener("click", () => {
+        state.trafficMode = "random";
+        state.customEdges = {};
+        runPlan();
+        showToast("Rush-hour traffic applied");
+      });
+
+      $("btn-clear-traffic").addEventListener("click", () => {
+        state.trafficMode = "clear";
+        state.customEdges = {};
+        runPlan();
+        showToast("All roads cleared");
+      });
+
+      $("btn-add-parcel").addEventListener("click", () => {
+        if (!state.data) return;
+        const base = state.customParcels ? [...state.customParcels] : [...state.data.parcels_input];
+        const nextNum = base.length + 101;
+        const newParcel = {
+          parcel_id: `LIVE-${nextNum}`,
+          customer_name: $("add-customer").value.trim() || `Customer ${nextNum}`,
+          destination: $("add-dest").value,
+          weight: Math.max(1, parseInt($("add-weight").value || "4", 10)),
+          volume: 1,
+          priority_level: $("add-priority").value,
+          deadline_hours: Math.max(0.5, parseFloat($("add-deadline").value || "2.0")),
+          item_value: Math.max(50, parseInt($("add-value").value || "500", 10)),
+          composite_score: 0
+        };
+        base.push(newParcel);
+        state.customParcels = base;
+        $("btn-reset-custom").style.display = "inline-flex";
+        $("add-customer").value = "";
+        runPlan();
+        showToast(`Added ${newParcel.parcel_id}`);
+      });
+
+      $("btn-reset-custom").addEventListener("click", () => {
+        state.customParcels = null;
+        $("btn-reset-custom").style.display = "none";
+        runPlan();
+        showToast("Restored original parcels");
+      });
+
+      // Import JSON modal
+      $("btn-open-import").addEventListener("click", () => $("import-modal").classList.add("open"));
+      const closeImport = () => $("import-modal").classList.remove("open");
+      $("btn-close-import").addEventListener("click", closeImport);
+      $("btn-cancel-import").addEventListener("click", closeImport);
+
+      $("import-file").addEventListener("change", (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { $("import-textarea").value = reader.result; };
+        reader.readAsText(file);
+      });
+
+      $("btn-apply-import").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse($("import-textarea").value);
+          if (!Array.isArray(parsed) || !parsed.length) {
+            showToast("Provide a non-empty JSON array of parcels");
+            return;
+          }
+          state.customParcels = parsed;
+          $("btn-reset-custom").style.display = "inline-flex";
+          closeImport();
+          runPlan();
+          showToast(`Loaded ${parsed.length} custom parcels`);
+        } catch (err) {
+          showToast("Invalid JSON: " + err.message);
+        }
+      });
+
+      $("btn-export-json").addEventListener("click", () => {
+        if (!state.data) return;
+        downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" }), "courier_plan.json");
+      });
+
+      $("btn-export-csv").addEventListener("click", () => {
+        const trip = getActiveTrip();
+        if (!trip) return;
+        const rows = [["Rank", "Parcel_ID", "Status", "Customer", "Destination", "Priority", "Deadline_h", "Weight_kg", "Score"]];
+        trip.sorted_parcels.forEach((p) => {
+          rows.push([p.rank, p.parcel_id, p.selected ? "PACKED" : "DEFERRED", `"${p.customer_name}"`, p.destination, p.priority_level, p.deadline_hours, p.weight, p.composite_score]);
+        });
+        downloadBlob(new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }), `courier_trip_${trip.trip_number}.csv`);
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          $(btn.dataset.tab).classList.add("active");
+          $("manifest-filters").style.display = btn.dataset.tab === "tab-manifest" ? "flex" : "none";
+        });
+      });
+
+      document.querySelectorAll("#manifest-filters button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#manifest-filters button").forEach((b) => b.classList.remove("btn-active"));
+          btn.classList.add("btn-active");
+          state.manifestFilter = btn.dataset.filter;
+          renderManifest();
+        });
+      });
+
+      $("dijk-from").addEventListener("change", renderDijkstraFinder);
+      $("dijk-to").addEventListener("change", renderDijkstraFinder);
+      $("btn-run-sweep").addEventListener("click", runLiveSweep);
+
+      $("btn-sim-play").addEventListener("click", startSim);
+      $("btn-sim-pause").addEventListener("click", pauseSim);
+      $("btn-sim-step").addEventListener("click", stepSim);
+      $("btn-sim-reset").addEventListener("click", resetSim);
+    }
+
+    function downloadBlob(blob, filename) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    async function runPlan() {
+      pauseSim();
+      const payload = {
+        dataset: $("ctrl-dataset").value,
+        random_count: parseInt($("ctrl-random-count").value, 10),
+        random_seed: state.randomSeed,
+        custom_parcels: state.customParcels,
+        depot: $("ctrl-depot").value,
+        capacity: parseInt($("ctrl-capacity").value, 10),
+        speed_kmh: parseFloat($("ctrl-speed").value),
+        sorting_algorithm: $("ctrl-sort").value,
+        apply_2opt: $("ctrl-2opt").checked,
+        use_exact_tsp: $("ctrl-exact").checked,
+        multi_trip: $("ctrl-multitrip").checked,
+        traffic: {
+          mode: state.trafficMode,
+          edges: Object.values(state.customEdges)
+        }
+      };
+
+      const res = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.error) {
+        showToast("Error: " + data.error);
+        return;
+      }
+
+      state.data = data;
+      if (state.trafficMode === "random") {
+        state.customEdges = {};
+        data.network.edges.forEach((e) => {
+          if (e.blocked || e.multiplier !== 1.0) {
+            state.customEdges[edgeKey(e.u, e.v)] = { u: e.u, v: e.v, multiplier: e.multiplier, blocked: e.blocked };
+          }
+        });
+      }
+
+      if (state.activeTripIdx >= data.trips.length) {
+        state.activeTripIdx = 0;
+      }
+      resetSimState();
+      renderAll();
+    }
+
+    function getActiveTrip() {
+      if (!state.data || !state.data.trips.length) return null;
+      return state.data.trips[state.activeTripIdx] || state.data.trips[0];
+    }
+
+    function renderAll() {
+      renderTripBar();
+      renderKPIs();
+      renderTrafficSummary();
+      renderNetworkMap();
+      renderLegs();
+      renderManifest();
+      renderKnapsackTab();
+      renderGraphTab();
+      renderBenchmarks();
+      renderDAASummary();
+    }
+
+    function renderTripBar() {
+      const bar = $("trip-bar");
+      const trips = state.data ? state.data.trips : [];
+      if (trips.length <= 1) {
+        bar.style.display = "none";
+        return;
+      }
+      bar.style.display = "flex";
+      bar.innerHTML = `<span class="card-subtitle" style="font-weight:600;">Waves:</span>`;
+      trips.forEach((t, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "trip-pill" + (idx === state.activeTripIdx ? " active" : "");
+        btn.textContent = `Trip ${t.trip_number} (${t.packing_plan.selected_parcels.length} pkgs)`;
+        btn.onclick = () => {
+          state.activeTripIdx = idx;
+          resetSim();
+          renderAll();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderKPIs() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      const pp = trip.packing_plan;
+      const rd = trip.route_details;
+
+      $("kpi-packed").textContent = `${pp.selected_parcels.length} / ${trip.total_parcels_evaluated}`;
+      $("kpi-packed-sub").textContent = `Priority value: ${pp.total_value_score}`;
+
+      $("kpi-util").textContent = `${pp.utilization_percentage}%`;
+      $("kpi-util-sub").textContent = `${pp.total_weight} of ${pp.max_capacity} kg capacity`;
+
+      $("kpi-dist").textContent = rd.total_distance_km === null ? "Blocked" : `${rd.total_distance_km.toFixed(1)} km`;
+      const ratioTxt = trip.tsp_comparison && trip.tsp_comparison.approximation_ratio
+        ? ` · ${trip.tsp_comparison.approximation_ratio.toFixed(2)}x OPT`
+        : "";
+      $("kpi-dist-sub").textContent = trip.two_opt_saved_km > 0
+        ? `2-Opt saved ${trip.two_opt_saved_km.toFixed(1)} km${ratioTxt}`
+        : `${trip.selected_destinations.length} stops${ratioTxt}`;
+
+      $("kpi-time").textContent = `${rd.estimated_time_mins} min`;
+      $("kpi-time-sub").textContent = `Pipeline run: ${trip.total_pipeline_time_ms.toFixed(2)} ms`;
+
+      $("route-algo-tag").textContent = rd.algorithm_used;
+      $("stops-count").textContent = `${rd.leg_details.length} legs`;
+    }
+
+    function renderTrafficSummary() {
+      const edges = state.data.network.edges;
+      const congested = edges.filter((e) => !e.blocked && e.multiplier > 1.01).length;
+      const blocked = edges.filter((e) => e.blocked).length;
+      if (!congested && !blocked) {
+        $("traffic-summary").textContent = "All clear";
+        $("traffic-summary").style.color = "var(--green)";
+      } else {
+        $("traffic-summary").textContent = `${congested} slow · ${blocked} blocked`;
+        $("traffic-summary").style.color = "var(--amber)";
+      }
+    }
+
+    function projectCoords(nodes) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      nodes.forEach((n) => {
+        minX = Math.min(minX, n.coordinates[0]);
+        maxX = Math.max(maxX, n.coordinates[0]);
+        minY = Math.min(minY, n.coordinates[1]);
+        maxY = Math.max(maxY, n.coordinates[1]);
+      });
+      const padX = 70, padY = 50;
+      const w = 800 - padX * 2;
+      const h = 480 - padY * 2;
+      const map = {};
+      nodes.forEach((n) => {
+        const nx = padX + ((n.coordinates[0] - minX) / Math.max(1e-6, maxX - minX)) * w;
+        const ny = 480 - (padY + ((n.coordinates[1] - minY) / Math.max(1e-6, maxY - minY)) * h);
+        map[n.node_id] = { x: nx, y: ny, raw: n };
+      });
+      return map;
+    }
+
+    function renderNetworkMap() {
+      const svg = $("network-svg");
+      const net = state.data.network;
+      const trip = getActiveTrip();
+      const pos = projectCoords(net.nodes);
+      const depot = trip.route_details.depot_node;
+      const stopSet = new Set(trip.route_details.stop_sequence);
+
+      const stopIndexMap = {};
+      trip.route_details.stop_sequence.forEach((s, idx) => {
+        if (idx > 0 && idx < trip.route_details.stop_sequence.length - 1 && !stopIndexMap[s]) {
+          stopIndexMap[s] = idx;
+        }
+      });
+
+      const activeRoadEdges = new Set();
+      trip.route_details.leg_details.forEach((leg) => {
+        const path = leg.physical_road_path || [];
+        for (let i = 0; i < path.length - 1; i++) {
+          activeRoadEdges.add(edgeKey(path[i], path[i + 1]));
+        }
+      });
+
+      let html = `
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"></path>
+          </marker>
+        </defs>
+      `;
+
+      net.edges.forEach((e) => {
+        const p1 = pos[e.u], p2 = pos[e.v];
+        if (!p1 || !p2) return;
+        const isAct = activeRoadEdges.has(edgeKey(e.u, e.v));
+        let stroke = isAct ? "#93c5fd" : "#cbd5e1";
+        let width = isAct ? 4 : 1.8;
+        let dash = "";
+        if (e.blocked) {
+          stroke = "#ef4444";
+          width = 2.4;
+          dash = "6 5";
+        } else if (e.multiplier > 1.01) {
+          stroke = "#f59e0b";
+          width = isAct ? 4 : 2.6;
+        }
+        const tip = e.blocked
+          ? `${e.u} ↔ ${e.v}: BLOCKED (click to clear)`
+          : `${e.u} ↔ ${e.v}: ${e.distance_km} km (${e.multiplier}x)`;
+
+        html += `
+          <g class="edge-hit" data-u="${e.u}" data-v="${e.v}" data-mult="${e.multiplier}" data-blocked="${e.blocked}">
+            <title>${tip}</title>
+            <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="transparent" stroke-width="14"></line>
+            <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${stroke}" stroke-width="${width}" stroke-dasharray="${dash}"></line>
+          </g>
+        `;
+      });
+
+      trip.route_details.leg_details.forEach((leg, idx) => {
+        const path = leg.physical_road_path || [];
+        for (let i = 0; i < path.length - 1; i++) {
+          const p1 = pos[path[i]], p2 = pos[path[i + 1]];
+          if (!p1 || !p2) continue;
+          const isCurrent = idx === state.sim.legIdx && state.sim.playing;
+          html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${isCurrent ? '#16a34a' : '#2563eb'}" stroke-width="${isCurrent ? 3.5 : 2.2}" marker-end="url(#arrow)" pointer-events="none"></line>`;
+        }
+      });
+
+      net.nodes.forEach((n) => {
+        const p = pos[n.node_id];
+        const isDepot = n.node_id === depot;
+        const isStop = stopSet.has(n.node_id);
+        const fill = isDepot ? "#dc2626" : isStop ? "#2563eb" : "#94a3b8";
+        const r = isDepot ? 10 : isStop ? 9 : 5.5;
+        html += `
+          <g>
+            <title>${n.name} (${n.address})</title>
+            <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="2.5"></circle>
+            <text x="${p.x}" y="${p.y - 14}" text-anchor="middle" font-size="10.5" font-weight="${isDepot || isStop ? '600' : '500'}" fill="${isDepot || isStop ? '#0f172a' : '#64748b'}">${shortHub(n.node_id)}</text>
+            ${stopIndexMap[n.node_id] ? `<text x="${p.x}" y="${p.y + 3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">${stopIndexMap[n.node_id]}</text>` : ''}
+          </g>
+        `;
+      });
+
+      const depotPos = pos[depot] || { x: 400, y: 240 };
+      html += `
+        <g id="van-marker" transform="translate(${depotPos.x}, ${depotPos.y})">
+          <circle r="11" fill="rgba(22,163,74,0.22)" stroke="#16a34a" stroke-width="2"></circle>
+          <circle r="5" fill="#16a34a"></circle>
+        </g>
+      `;
+
+      svg.innerHTML = html;
+      svg._posMap = pos;
+
+      svg.querySelectorAll(".edge-hit").forEach((el) => {
+        el.addEventListener("click", () => {
+          const u = el.dataset.u;
+          const v = el.dataset.v;
+          const mult = parseFloat(el.dataset.mult);
+          const blocked = el.dataset.blocked === "true";
+          const k = edgeKey(u, v);
+
+          state.trafficMode = "custom";
+          if (!blocked && mult <= 1.01) {
+            state.customEdges[k] = { u, v, multiplier: 1.8, blocked: false };
+            showToast(`${shortHub(u)} ↔ ${shortHub(v)}: Congested (1.8x)`);
+          } else if (!blocked) {
+            state.customEdges[k] = { u, v, multiplier: 1.0, blocked: true };
+            showToast(`${shortHub(u)} ↔ ${shortHub(v)}: Blocked`);
+          } else {
+            delete state.customEdges[k];
+            showToast(`${shortHub(u)} ↔ ${shortHub(v)}: Cleared`);
+          }
+          runPlan();
+        });
+      });
+
+      updateVanPosition();
+    }
+
+    function renderLegs() {
+      const container = $("legs-list");
+      const trip = getActiveTrip();
+      const legs = trip.route_details.leg_details;
+      if (!legs.length) {
+        container.innerHTML = `<p class="card-subtitle">No reachable stops for this trip.</p>`;
+        return;
+      }
+
+      const byDest = {};
+      trip.packing_plan.selected_parcels.forEach((p) => {
+        if (!byDest[p.destination]) byDest[p.destination] = [];
+        byDest[p.destination].push(p);
+      });
+
+      container.innerHTML = legs.map((leg, idx) => {
+        const drops = byDest[leg.to_node] || [];
+        const dropText = leg.to_node === trip.route_details.depot_node
+          ? "Return to Depot (end of route)"
+          : drops.length
+            ? `Drops ${drops.length} pkg(s): ${drops.map((p) => `${p.parcel_id} (${p.weight}kg, ${p.priority_level})`).join(", ")}`
+            : "Transit stop";
+        return `
+          <div class="leg-item ${idx === state.sim.legIdx ? 'active' : ''}">
+            <div class="leg-top">
+              <span>${leg.leg_index}. ${shortHub(leg.from_node)} &rarr; ${shortHub(leg.to_node)}</span>
+              <span style="color:var(--primary);">${leg.distance_km === null ? '∞' : leg.distance_km.toFixed(1) + ' km'}</span>
+            </div>
+            <div class="leg-meta">
+              Via ${(leg.physical_road_path || []).map(shortHub).join(" → ")} · ~${leg.travel_and_drop_mins} min
+            </div>
+            <div class="leg-meta" style="color:var(--text-secondary); font-weight:500;">
+              ${dropText}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderManifest() {
+      const trip = getActiveTrip();
+      const tbody = $("manifest-tbody");
+
+      const counts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
+      let totalWeightAll = 0;
+      trip.sorted_parcels.forEach((p) => {
+        counts[p.priority_level] = (counts[p.priority_level] || 0) + 1;
+        totalWeightAll += p.weight;
+      });
+      const deferredCount = trip.packing_plan.unselected_parcels.length;
+      $("manifest-summary").innerHTML = `
+        <span class="badge b-CRITICAL">Critical: ${counts.CRITICAL}</span>
+        <span class="badge b-HIGH">High: ${counts.HIGH}</span>
+        <span class="badge b-MEDIUM">Medium: ${counts.MEDIUM}</span>
+        <span class="badge b-LOW">Low: ${counts.LOW}</span>
+        <span>Total demand: <strong>${totalWeightAll} kg</strong> · Capacity: <strong>${trip.packing_plan.max_capacity} kg</strong> · ${deferredCount} deferred to next wave</span>
+      `;
+
+      const filtered = trip.sorted_parcels.filter((p) => {
+        if (state.manifestFilter === "packed") return p.selected;
+        if (state.manifestFilter === "deferred") return !p.selected;
+        return true;
+      });
+
+      tbody.innerHTML = filtered.map((p) => `
+        <tr>
+          <td>${p.rank}</td>
+          <td><strong>${p.parcel_id}</strong></td>
+          <td><span class="badge ${p.selected ? 'b-PACKED' : 'b-DEFERRED'}">${p.selected ? 'Packed' : 'Deferred'}</span></td>
+          <td>${p.customer_name}</td>
+          <td>${shortHub(p.destination)}</td>
+          <td><span class="badge b-${p.priority_level}">${p.priority_level}</span></td>
+          <td>${p.deadline_hours}h</td>
+          <td>${p.weight} kg</td>
+          <td>${p.composite_score}</td>
+          <td><button class="btn btn-sm" onclick="removeParcel('${p.parcel_id}')">Remove</button></td>
+        </tr>
+      `).join("");
+    }
+
+    window.removeParcel = function(parcelId) {
+      if (!state.data) return;
+      const base = state.customParcels ? [...state.customParcels] : [...state.data.parcels_input];
+      state.customParcels = base.filter((p) => p.parcel_id !== parcelId);
+      $("btn-reset-custom").style.display = "inline-flex";
+      runPlan();
+      showToast(`Removed ${parcelId}`);
+    };
+
+    function renderKnapsackTab() {
+      const trip = getActiveTrip();
+      const pp = trip.packing_plan;
+      const k1d = trip.knapsack_1d || { optimal_value: "-", time_ms: 0 };
+      const greedy = trip.greedy_comparison;
+
+      $("dp-cards").innerHTML = `
+        <div class="stat-box">
+          <div class="lbl">2D DP Optimal (Exact Discrete)</div>
+          <div class="val" style="color:var(--green);">${pp.total_value_score}</div>
+          <div class="sub">${pp.execution_time_ms.toFixed(4)} ms · O(N·W) space</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">1D Space-Optimized DP</div>
+          <div class="val">${k1d.optimal_value}</div>
+          <div class="sub">${k1d.time_ms.toFixed(4)} ms · O(W) space</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">Greedy Fractional (Upper Bound)</div>
+          <div class="val" style="color:var(--amber);">${greedy.total_value}</div>
+          <div class="sub">Uses ${greedy.total_weight}/${greedy.capacity} kg (allows splitting boxes)</div>
+        </div>
+      `;
+
+      const dp = trip.dp_visualization;
+      const traceSet = new Set(dp.trace_cells.map(([r, c]) => `${r},${c}`));
+      let html = `<table><thead><tr><th>Item (weight, value)</th>`;
+      for (let w = 0; w <= dp.max_w; w++) {
+        html += `<th class="dp-cell">w=${w}</th>`;
+      }
+      html += `</tr></thead><tbody>`;
+      dp.matrix.forEach((row, i) => {
+        const meta = dp.rows[i];
+        html += `<tr><td><strong>${meta.label}</strong> ${meta.chosen ? '<span class="badge b-PACKED">IN</span>' : ''}</td>`;
+        row.forEach((val, w) => {
+          const isTrace = traceSet.has(`${i},${w}`);
+          html += `<td class="dp-cell ${isTrace ? 'dp-trace' : ''}">${val}</td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      $("dp-table-container").innerHTML = html;
+
+      // Greedy table
+      const allocs = greedy.allocations || [];
+      $("greedy-table-container").innerHTML = `
+        <table>
+          <thead><tr><th>Parcel ID</th><th>Fraction Taken</th><th>Weight Used</th><th>Utility Gained</th></tr></thead>
+          <tbody>
+            ${allocs.map(([pid, frac, w, val]) => `
+              <tr>
+                <td><strong>${pid}</strong></td>
+                <td>${frac < 1 ? `<span class="badge b-HIGH">${(frac * 100).toFixed(0)}% (Split!)</span>` : '<span class="badge b-PACKED">100%</span>'}</td>
+                <td>${w} kg</td>
+                <td>${val}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderGraphTab() {
+      const trip = getActiveTrip();
+      const tsp = trip.tsp_comparison || {};
+      const exactTxt = tsp.exact_distance_km != null ? `${tsp.exact_distance_km.toFixed(2)} km` : "N/A (>8 stops)";
+      const ratioTxt = tsp.approximation_ratio != null ? `${tsp.approximation_ratio.toFixed(3)}x OPT` : "Heuristic";
+
+      $("tsp-cards").innerHTML = `
+        <div class="stat-box">
+          <div class="lbl">Nearest-Neighbor (Greedy)</div>
+          <div class="val">${tsp.nn_distance_km != null ? tsp.nn_distance_km.toFixed(2) + ' km' : 'Blocked'}</div>
+          <div class="sub">Initial constructive tour O(V²)</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">After 2-Opt Local Search</div>
+          <div class="val" style="color:var(--primary);">${tsp.two_opt_distance_km != null ? tsp.two_opt_distance_km.toFixed(2) + ' km' : 'Blocked'}</div>
+          <div class="sub">Saved ${trip.two_opt_saved_km.toFixed(2)} km vs NN</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">Exact Brute-Force OPT</div>
+          <div class="val" style="color:var(--green);">${exactTxt}</div>
+          <div class="sub">Approximation Ratio: <strong>${ratioTxt}</strong></div>
+        </div>
+      `;
+
+      renderDijkstraFinder();
+
+      const apsp = trip.apsp || { nodes: [], distances: {} };
+      if (!apsp.nodes.length) {
+        $("apsp-container").innerHTML = `<p class="card-subtitle" style="padding:12px;">No stops available.</p>`;
+        return;
+      }
+      let mHtml = `<table><thead><tr><th>From \\ To</th>${apsp.nodes.map((n) => `<th>${shortHub(n)}</th>`).join("")}</tr></thead><tbody>`;
+      apsp.nodes.forEach((u) => {
+        mHtml += `<tr><th>${shortHub(u)}</th>`;
+        apsp.nodes.forEach((v) => {
+          const d = (apsp.distances[u] || {})[v];
+          mHtml += `<td class="dp-cell">${d == null ? '∞' : d.toFixed(1)}</td>`;
+        });
+        mHtml += `</tr>`;
+      });
+      mHtml += `</tbody></table>`;
+      $("apsp-container").innerHTML = mHtml;
+    }
+
+    function renderDijkstraFinder() {
+      if (!state.data || !state.data.full_apsp) return;
+      const u = $("dijk-from").value;
+      const v = $("dijk-to").value;
+      const apsp = state.data.full_apsp;
+      const dist = (apsp.distances[u] || {})[v];
+      const path = (apsp.paths[u] || {})[v] || [];
+      const speed = state.data.config.speed_kmh || 30;
+
+      if (dist == null) {
+        $("dijk-result").innerHTML = `<span class="badge b-CRITICAL">Unreachable</span> Current road blockages disconnect <strong>${shortHub(u)}</strong> and <strong>${shortHub(v)}</strong>.`;
+      } else {
+        const mins = ((dist / speed) * 60).toFixed(1);
+        $("dijk-result").innerHTML = `
+          <div style="margin-bottom:6px;"><strong>Shortest Distance:</strong> ${dist.toFixed(2)} km (~${mins} min at ${speed} km/h)</div>
+          <div><strong>Physical Path:</strong> ${path.map(shortHub).join(" → ")}</div>
+        `;
+      }
+    }
+
+    function renderBenchmarks() {
+      const sb = state.data.sorting_benchmark;
+      const algos = Object.keys(sb);
+      const maxTime = Math.max(0.02, ...algos.map((k) => sb[k].time_ms));
+      $("bench-sort").innerHTML = algos.map((k) => {
+        const pct = Math.max(4, (sb[k].time_ms / maxTime) * 100);
+        const cmpText = sb[k].comparisons ? ` · ${sb[k].comparisons} cmp` : "";
+        return `
+          <div class="bar-row">
+            <div class="bar-label">
+              <strong>${k.replace(" (Python Builtin)", "")}</strong>
+              <span>${sb[k].time_ms.toFixed(4)} ms${cmpText}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      const trip = getActiveTrip();
+      const pb = trip.phase_breakdown_percentages;
+      const phases = Object.keys(pb);
+      const colors = { Sorting: "#2563eb", Knapsack: "#16a34a", Dijkstra: "#d97706", TSP: "#6366f1" };
+      $("bench-pipeline").innerHTML = phases.map((k) => {
+        const pct = pb[k] || 0;
+        return `
+          <div class="bar-row">
+            <div class="bar-label">
+              <strong>${k}</strong>
+              <span>${pct.toFixed(1)}%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.max(3, pct).toFixed(1)}%; background:${colors[k] || '#2563eb'};"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function runLiveSweep() {
+      const btn = $("btn-run-sweep");
+      btn.textContent = "Running Sweep...";
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/benchmark", { method: "POST" });
+        const bm = await res.json();
+        renderSweepCharts(bm);
+        showToast("Multi-scale benchmark complete");
+      } finally {
+        btn.textContent = "Run Live Scaling Sweep";
+        btn.disabled = false;
+      }
+    }
+
+    function buildLineSvg(xVals, seriesObj, xLabel) {
+      const colors = ["#2563eb", "#16a34a", "#d97706", "#dc2626"];
+      const W = 360, H = 190, padL = 42, padR = 14, padT = 14, padB = 30;
+      const allY = Object.values(seriesObj).flat().filter((v) => v != null);
+      const maxY = Math.max(0.05, ...allY);
+      const minX = xVals[0], maxX = xVals[xVals.length - 1];
+
+      const mapX = (x) => padL + ((x - minX) / Math.max(1, maxX - minX)) * (W - padL - padR);
+      const mapY = (y) => (H - padB) - (y / maxY) * (H - padT - padB);
+
+      let svg = `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#cbd5e1"></line>`;
+      svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#cbd5e1"></line>`;
+      svg += `<text x="${padL - 4}" y="${padT + 8}" text-anchor="end" font-size="9" fill="#64748b">${maxY.toFixed(2)}ms</text>`;
+      svg += `<text x="${padL - 4}" y="${H - padB}" text-anchor="end" font-size="9" fill="#64748b">0</text>`;
+      svg += `<text x="${(padL + W - padR) / 2}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="#64748b">${xLabel} (${minX}..${maxX})</text>`;
+
+      let legend = `<div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; font-size:0.73rem; color:var(--text-secondary);">`;
+      Object.keys(seriesObj).forEach((name, idx) => {
+        const c = colors[idx % colors.length];
+        const pts = [];
+        seriesObj[name].forEach((y, i) => {
+          if (y != null) pts.push(`${mapX(xVals[i]).toFixed(1)},${mapY(y).toFixed(1)}`);
+        });
+        if (pts.length > 1) {
+          svg += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.join(" ")}"></polyline>`;
+        }
+        seriesObj[name].forEach((y, i) => {
+          if (y != null) svg += `<circle cx="${mapX(xVals[i]).toFixed(1)}" cy="${mapY(y).toFixed(1)}" r="2.8" fill="${c}"><title>${name}: ${y} ms</title></circle>`;
+        });
+        legend += `<span><i class="dot" style="background:${c};"></i> ${name}</span>`;
+      });
+      legend += `</div>`;
+
+      return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">${svg}</svg>${legend}`;
+    }
+
+    function renderSweepCharts(bm) {
+      $("sweep-charts").innerHTML = `
+        <div class="chart-box">
+          <h4>Sorting Scaling O(N log N)</h4>
+          ${buildLineSvg(bm.sorting.sizes, bm.sorting.series, "Parcels N")}
+        </div>
+        <div class="chart-box">
+          <h4>Knapsack DP Scaling O(N · W)</h4>
+          ${buildLineSvg(bm.knapsack.sizes, bm.knapsack.series, "Parcels N")}
+        </div>
+        <div class="chart-box">
+          <h4>Routing vs Exact TSP O(V!)</h4>
+          ${buildLineSvg(bm.routing.stops, bm.routing.series, "Stops k")}
+        </div>
+      `;
+    }
+
+    function renderDAASummary() {
+      const trip = getActiveTrip();
+      const net = state.data.network;
+      $("daa-pipeline-cards").innerHTML = `
+        <div class="stage-card">
+          <div class="stage-num">Stage 1 · Sorting</div>
+          <div class="stage-title">${trip.sorting_algorithm.split(" ")[0]}</div>
+          <div class="stage-detail">${trip.total_parcels_evaluated} parcels ranked in ${trip.sorting_comparisons} comparisons (${trip.sorting_time_ms.toFixed(3)} ms)</div>
+        </div>
+        <div class="stage-card" style="border-top-color:#16a34a;">
+          <div class="stage-num" style="color:#16a34a;">Stage 2 · Dynamic Prog.</div>
+          <div class="stage-title">0/1 Knapsack DP</div>
+          <div class="stage-detail">Packed ${trip.packing_plan.selected_parcels.length} boxes (${trip.packing_plan.utilization_percentage}% of ${trip.packing_plan.max_capacity} kg)</div>
+        </div>
+        <div class="stage-card" style="border-top-color:#d97706;">
+          <div class="stage-num" style="color:#d97706;">Stage 3 · Graph Search</div>
+          <div class="stage-title">Min-Heap Dijkstra</div>
+          <div class="stage-detail">${net.nodes.length} hubs, ${net.edges.length} roads · APSP in ${trip.shortest_path_time_ms.toFixed(3)} ms</div>
+        </div>
+        <div class="stage-card" style="border-top-color:#6366f1;">
+          <div class="stage-num" style="color:#6366f1;">Stage 4 · Routing</div>
+          <div class="stage-title">TSP Optimization</div>
+          <div class="stage-detail">${trip.route_details.total_distance_km ?? '∞'} km tour · ${trip.route_details.estimated_time_mins} min est.</div>
+        </div>
+      `;
+    }
+
+    // ---- ANIMATION ----
+    function resetSimState() {
+      state.sim.playing = false;
+      state.sim.legIdx = 0;
+      state.sim.t = 0;
+      state.sim.lastTs = null;
+      if (state.sim.rafId) cancelAnimationFrame(state.sim.rafId);
+      state.sim.rafId = null;
+    }
+
+    function resetSim() {
+      resetSimState();
+      updateVanPosition();
+      renderLegs();
+      $("sim-status").textContent = "Ready at Depot";
+    }
+
+    function pauseSim() {
+      state.sim.playing = false;
+      if (state.sim.rafId) cancelAnimationFrame(state.sim.rafId);
+      state.sim.rafId = null;
+      state.sim.lastTs = null;
+    }
+
+    function stepSim() {
+      pauseSim();
+      const trip = getActiveTrip();
+      const legs = trip ? trip.route_details.leg_details : [];
+      if (!legs.length) return;
+      state.sim.legIdx = (state.sim.legIdx + 1) % legs.length;
+      state.sim.t = 0;
+      updateVanPosition();
+      renderLegs();
+      const leg = legs[state.sim.legIdx];
+      $("sim-status").textContent = `Leg ${leg.leg_index}: ${shortHub(leg.from_node)} → ${shortHub(leg.to_node)}`;
+    }
+
+    function startSim() {
+      const trip = getActiveTrip();
+      if (!trip || !trip.route_details.leg_details.length) return;
+      if (state.sim.playing) return;
+      state.sim.playing = true;
+      state.sim.lastTs = null;
+      renderNetworkMap();
+      state.sim.rafId = requestAnimationFrame(tickSim);
+    }
+
+    function tickSim(ts) {
+      if (!state.sim.playing) return;
+      if (state.sim.lastTs === null) state.sim.lastTs = ts;
+      const dt = (ts - state.sim.lastTs) / 1000;
+      state.sim.lastTs = ts;
+
+      const speedMul = parseFloat($("sim-speed").value || "2");
+      const trip = getActiveTrip();
+      const legs = trip.route_details.leg_details;
+      state.sim.t += dt * 0.45 * speedMul;
+
+      if (state.sim.t >= 1) {
+        state.sim.t = 0;
+        state.sim.legIdx += 1;
+        if (state.sim.legIdx >= legs.length) {
+          state.sim.legIdx = 0;
+          pauseSim();
+          updateVanPosition();
+          renderLegs();
+          $("sim-status").textContent = `Trip complete (${trip.route_details.total_distance_km} km)`;
+          return;
+        }
+        renderNetworkMap();
+        renderLegs();
+      }
+
+      updateVanPosition();
+      const leg = legs[state.sim.legIdx];
+      $("sim-status").textContent = `Leg ${leg.leg_index}/${legs.length}: ${shortHub(leg.from_node)} → ${shortHub(leg.to_node)}`;
+      state.sim.rafId = requestAnimationFrame(tickSim);
+    }
+
+    function updateVanPosition() {
+      const svg = $("network-svg");
+      const van = svg.querySelector("#van-marker");
+      if (!van || !svg._posMap) return;
+      const trip = getActiveTrip();
+      const legs = trip ? trip.route_details.leg_details : [];
+      if (!legs.length) return;
+
+      const leg = legs[Math.min(state.sim.legIdx, legs.length - 1)];
+      const path = leg.physical_road_path || [leg.from_node, leg.to_node];
+      if (path.length < 2) return;
+
+      const segCount = path.length - 1;
+      const scaled = state.sim.t * segCount;
+      const segIdx = Math.min(segCount - 1, Math.floor(scaled));
+      const localT = scaled - segIdx;
+      const p1 = svg._posMap[path[segIdx]];
+      const p2 = svg._posMap[path[segIdx + 1]];
+      if (!p1 || !p2) return;
+
+      const x = p1.x + (p2.x - p1.x) * localT;
+      const y = p1.y + (p2.y - p1.y) * localT;
+      van.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+    }
+
+    init();
+  </script>
+</body>
+</html>

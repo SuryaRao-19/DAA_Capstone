@@ -147,10 +147,12 @@ class TSPSolver:
         destinations: List[str],
         dist_matrix: Dict[str, Dict[str, float]],
         path_matrix: Dict[str, Dict[str, List[str]]],
-        apply_2opt: bool = True
+        apply_2opt: bool = True,
+        avg_speed_kmh: float = 30.0,
+        use_exact_if_small: bool = False
     ) -> DeliveryRoute:
         """
-        Orchestrates route creation using Nearest-Neighbor + 2-Opt.
+        Orchestrates route creation using Nearest-Neighbor + 2-Opt (or Exact TSP for small V).
         Expands the high-level tour into detailed physical road legs.
         """
         t0 = time.perf_counter()
@@ -165,22 +167,29 @@ class TSPSolver:
                 execution_time_ms=0.0
             )
 
-        # Step 1: Initial Nearest Neighbor tour
-        nn_tour = cls.solve_nearest_neighbor(depot, destinations, dist_matrix)
-        nn_dist = cls.calculate_tour_length(nn_tour, dist_matrix)
+        unique_stops = [d for d in set(destinations) if d != depot]
 
-        final_tour = nn_tour
-        final_dist = nn_dist
-        algo_name = "Nearest-Neighbor"
+        # Step 1: Initial Nearest Neighbor tour (or Exact Brute-Force if requested and feasible)
+        if use_exact_if_small and len(unique_stops) <= 8:
+            final_tour, final_dist = cls.solve_exact_brute_force(depot, destinations, dist_matrix)
+            algo_name = "Exact Brute-Force TSP (Global Optimum)"
+        else:
+            nn_tour = cls.solve_nearest_neighbor(depot, destinations, dist_matrix)
+            nn_dist = cls.calculate_tour_length(nn_tour, dist_matrix)
 
-        # Step 2: 2-Opt local search refinement
-        if apply_2opt and len(final_tour) > 3:
-            opt_tour, opt_dist, iters = cls.two_opt_optimize(final_tour, dist_matrix)
-            final_tour = opt_tour
-            final_dist = opt_dist
-            algo_name = f"Nearest-Neighbor + 2-Opt ({iters} passes)"
+            final_tour = nn_tour
+            final_dist = nn_dist
+            algo_name = "Nearest-Neighbor"
+
+            # Step 2: 2-Opt local search refinement
+            if apply_2opt and len(final_tour) > 3:
+                opt_tour, opt_dist, iters = cls.two_opt_optimize(final_tour, dist_matrix)
+                final_tour = opt_tour
+                final_dist = opt_dist
+                algo_name = f"Nearest-Neighbor + 2-Opt ({iters} passes)"
 
         # Step 3: Expand physical turn-by-turn road paths
+        speed = max(5.0, float(avg_speed_kmh))
         leg_details = []
         total_time_mins = 0.0
         for i in range(len(final_tour) - 1):
@@ -188,10 +197,13 @@ class TSPSolver:
             to_node = final_tour[i + 1]
             leg_dist = dist_matrix.get(from_node, {}).get(to_node, 0.0)
             road_path = path_matrix.get(from_node, {}).get(to_node, [from_node, to_node])
-            # Estimate speed: 30 km/h + 5 min delivery drop-off handling per customer stop
+            # Estimate speed + 5 min delivery drop-off handling per customer stop
             handling_time = 5.0 if to_node != depot else 0.0
-            leg_time = round((leg_dist / 30.0) * 60.0 + handling_time, 1)
-            total_time_mins += leg_time
+            if leg_dist == float('inf'):
+                leg_time = 0.0
+            else:
+                leg_time = round((leg_dist / speed) * 60.0 + handling_time, 1)
+                total_time_mins += leg_time
 
             leg_details.append({
                 "leg_index": i + 1,
@@ -207,7 +219,7 @@ class TSPSolver:
         return DeliveryRoute(
             depot_node=depot,
             stop_sequence=final_tour,
-            total_distance_km=round(final_dist, 3),
+            total_distance_km=round(final_dist, 3) if final_dist != float('inf') else float('inf'),
             estimated_time_mins=round(total_time_mins, 1),
             leg_details=leg_details,
             algorithm_used=algo_name,

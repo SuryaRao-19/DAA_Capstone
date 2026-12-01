@@ -5,8 +5,9 @@ path reconstruction, and all-pairs shortest paths calculation.
 """
 
 import heapq
+import random
 import time
-from typing import Dict, List, Tuple, Optional, Any
+from typing import Dict, List, Tuple, Optional, Any, Set
 from src.models import DeliveryPoint
 
 
@@ -14,6 +15,7 @@ class DeliveryNetwork:
     """
     Represents the physical road network of delivery points and road connections.
     Uses an Adjacency List for space efficiency O(V + E).
+    Supports dynamic traffic congestion multipliers and road closures.
     """
 
     def __init__(self):
@@ -21,6 +23,93 @@ class DeliveryNetwork:
         self.nodes: Dict[str, DeliveryPoint] = {}
         # node_id -> List of (neighbor_node_id, distance_km, travel_time_mins)
         self.adj: Dict[str, List[Tuple[str, float, float]]] = {}
+        # Sorted edge pair (u, v) -> traffic multiplier (1.0 = clear)
+        self.edge_multipliers: Dict[Tuple[str, str], float] = {}
+        # Set of sorted edge pairs (u, v) that are temporarily blocked
+        self.blocked_edges: Set[Tuple[str, str]] = set()
+
+    @staticmethod
+    def _edge_key(u: str, v: str) -> Tuple[str, str]:
+        return (u, v) if u <= v else (v, u)
+
+    def clone(self) -> "DeliveryNetwork":
+        """Returns an independent copy of the network including traffic/blockages."""
+        copied = DeliveryNetwork.from_dict(self.to_dict())
+        copied.edge_multipliers = dict(self.edge_multipliers)
+        copied.blocked_edges = set(self.blocked_edges)
+        return copied
+
+    def set_edge_traffic(
+        self,
+        u: str,
+        v: str,
+        multiplier: float = 1.0,
+        blocked: bool = False
+    ) -> None:
+        """Applies a dynamic traffic congestion multiplier or road closure to an edge."""
+        key = self._edge_key(u, v)
+        if blocked:
+            self.blocked_edges.add(key)
+        else:
+            self.blocked_edges.discard(key)
+        self.edge_multipliers[key] = max(0.5, float(multiplier))
+
+    def reset_traffic(self) -> None:
+        """Clears all dynamic traffic multipliers and road blockages."""
+        self.edge_multipliers.clear()
+        self.blocked_edges.clear()
+
+    def simulate_random_traffic(
+        self,
+        seed: Optional[int] = None,
+        congestion_prob: float = 0.35,
+        block_prob: float = 0.08,
+        max_multiplier: float = 2.4
+    ) -> List[Dict[str, Any]]:
+        """
+        Randomly applies realistic traffic congestion and occasional road closures.
+        Returns a list of impacted edge summaries.
+        """
+        self.reset_traffic()
+        rng = random.Random(seed)
+        visited: Set[Tuple[str, str]] = set()
+        events: List[Dict[str, Any]] = []
+
+        for u in self.adj:
+            for v, dist, _ in self.adj[u]:
+                key = self._edge_key(u, v)
+                if key in visited:
+                    continue
+                visited.add(key)
+
+                roll = rng.random()
+                if roll < block_prob:
+                    # Only block if graph stays reasonably connected (u and v have >=2 edges)
+                    if len(self.adj.get(u, [])) > 1 and len(self.adj.get(v, [])) > 1:
+                        self.set_edge_traffic(u, v, multiplier=1.0, blocked=True)
+                        events.append({
+                            "u": key[0],
+                            "v": key[1],
+                            "status": "BLOCKED",
+                            "multiplier": None,
+                            "base_distance_km": dist
+                        })
+                elif roll < block_prob + congestion_prob:
+                    mult = round(rng.uniform(1.25, max_multiplier), 2)
+                    self.set_edge_traffic(u, v, multiplier=mult, blocked=False)
+                    events.append({
+                        "u": key[0],
+                        "v": key[1],
+                        "status": "CONGESTED",
+                        "multiplier": mult,
+                        "base_distance_km": dist
+                    })
+        return events
+
+    def get_edge_state(self, u: str, v: str) -> Tuple[float, bool]:
+        """Returns (traffic_multiplier, is_blocked) for an edge."""
+        key = self._edge_key(u, v)
+        return self.edge_multipliers.get(key, 1.0), (key in self.blocked_edges)
 
     def add_node(self, point: DeliveryPoint) -> None:
         """Adds a location node to the graph."""
@@ -97,10 +186,14 @@ class DeliveryNetwork:
                 continue
 
             for v, weight, leg_time in self.adj.get(u, []):
-                new_dist = current_dist + weight
+                mult, is_blocked = self.get_edge_state(u, v)
+                if is_blocked:
+                    continue
+                effective_weight = weight * mult
+                new_dist = current_dist + effective_weight
                 if new_dist < distances[v]:
                     distances[v] = round(new_dist, 3)
-                    times[v] = round(times[u] + leg_time, 2)
+                    times[v] = round(times[u] + (leg_time * mult), 2)
                     predecessors[v] = u
                     heapq.heappush(pq, (distances[v], v))
 

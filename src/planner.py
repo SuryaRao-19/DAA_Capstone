@@ -36,6 +36,7 @@ class PlannerExecutionReport:
 
     total_pipeline_time_ms: float
     phase_breakdown_percentages: Dict[str, float] = field(default_factory=dict)
+    unreachable_destinations: List[str] = field(default_factory=list)
 
     def summary(self) -> str:
         lines = [
@@ -102,7 +103,8 @@ class MiniCourierPlanner:
         self,
         parcels: List[Parcel],
         sorting_algorithm: str = "MergeSort",
-        apply_2opt: bool = True
+        apply_2opt: bool = True,
+        use_exact_tsp: bool = False
     ) -> PlannerExecutionReport:
         """
         Executes the full 4-stage pipeline:
@@ -153,18 +155,25 @@ class MiniCourierPlanner:
 
         # Compute APSP for all stops using Dijkstra
         dist_matrix, path_matrix = self.network.compute_distance_matrix(all_stops)
+        unreachable_destinations = [
+            d for d in selected_destinations
+            if d != self.depot_node and dist_matrix.get(self.depot_node, {}).get(d, float('inf')) == float('inf')
+        ]
+        reachable_destinations = [d for d in selected_destinations if d not in unreachable_destinations]
         t_dijkstra_ms = (time.perf_counter() - t0) * 1000
 
         # ----------------------------------------------------------------------
-        # STAGE 4: TSP Route Optimization (Nearest Neighbor + 2-Opt)
+        # STAGE 4: TSP Route Optimization (Nearest Neighbor + 2-Opt / Exact)
         # ----------------------------------------------------------------------
         t0 = time.perf_counter()
         route_details = TSPSolver.build_delivery_route(
             depot=self.depot_node,
-            destinations=selected_destinations,
+            destinations=reachable_destinations,
             dist_matrix=dist_matrix,
             path_matrix=path_matrix,
-            apply_2opt=apply_2opt
+            apply_2opt=apply_2opt,
+            avg_speed_kmh=self.vehicle.avg_speed_kmh,
+            use_exact_if_small=use_exact_tsp
         )
         t_tsp_ms = (time.perf_counter() - t0) * 1000
 
@@ -187,10 +196,42 @@ class MiniCourierPlanner:
             sorting_comparisons=comparisons,
             packing_plan=packing_plan,
             knapsack_time_ms=round(t_knap_ms, 4),
-            selected_destinations=selected_destinations,
+            selected_destinations=reachable_destinations,
             shortest_path_time_ms=round(t_dijkstra_ms, 4),
             route_details=route_details,
             tsp_time_ms=round(t_tsp_ms, 4),
             total_pipeline_time_ms=round(t_total_ms, 4),
-            phase_breakdown_percentages=breakdowns
+            phase_breakdown_percentages=breakdowns,
+            unreachable_destinations=unreachable_destinations
         )
+
+    def plan_multi_trip_dispatch(
+        self,
+        parcels: List[Parcel],
+        sorting_algorithm: str = "MergeSort",
+        apply_2opt: bool = True,
+        use_exact_tsp: bool = False,
+        max_trips: int = 25
+    ) -> List[PlannerExecutionReport]:
+        """
+        Simulates dynamic multi-wave courier dispatch until all packable parcels
+        are delivered (excluding parcels exceeding max vehicle capacity).
+        """
+        reports: List[PlannerExecutionReport] = []
+        remaining = [p for p in parcels if p.weight <= self.vehicle.max_weight_capacity]
+
+        for _ in range(max_trips):
+            if not remaining:
+                break
+            report = self.plan_delivery_trip(
+                remaining,
+                sorting_algorithm=sorting_algorithm,
+                apply_2opt=apply_2opt,
+                use_exact_tsp=use_exact_tsp
+            )
+            if not report.packing_plan.selected_parcels:
+                break
+            reports.append(report)
+            remaining = report.packing_plan.unselected_parcels
+
+        return reports

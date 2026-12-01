@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-Courier Planner — Capstone Report &amp; Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --indigo: #4f46e5;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --radius: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-glow: 0 12px 32px rgba(37, 99, 235, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 4%, rgba(37, 99, 235, 0.07) 0%, transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(79, 70, 229, 0.06) 0%, transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Scroll progress bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--indigo), #0ea5e9);
+      z-index: 100;
+      transition: width 0.08s linear;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--indigo));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .brand:hover .brand-icon { transform: rotate(-5deg) scale(1.05); }
+
+    .brand h1 { margin: 0; font-size: 1.02rem; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { margin: 0; font-size: 0.76rem; color: var(--text-muted); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      position: relative;
+      padding: 4px 0;
+      transition: color 0.18s;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--primary);
+      transition: width 0.22s ease;
+    }
+
+    .nav-links a:hover { color: var(--primary); }
+    .nav-links a:hover::after { width: 100%; }
+
+    @media (max-width: 880px) {
+      .nav-links { display: none; }
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      text-decoration: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.83rem;
+      font-weight: 550;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s, box-shadow 0.16s, border-color 0.16s;
+    }
+
+    .btn:hover { background: var(--surface-subtle); transform: translateY(-1px); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--indigo));
+      border-color: transparent;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transition: left 0.55s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: var(--shadow-glow);
+      transform: translateY(-1.5px);
+    }
+
+    .btn-primary:hover::before { left: 140%; }
+
+    .btn-arrow {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .btn:hover .btn-arrow { transform: translateX(3px); }
+
+    .btn-lg {
+      padding: 12px 20px;
+      font-size: 0.91rem;
+      border-radius: 10px;
+    }
+
+    /* Container */
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 68px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 26px;
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.32fr 1fr;
+      gap: 26px;
+      align-items: stretch;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 95% 5%, rgba(37, 99, 235, 0.06) 0%, transparent 45%),
+        var(--surface);
+    }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid rgba(37, 99, 235, 0.16);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5);
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
+      70% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    .hero h2 {
+      margin: 0 0 12px;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.6px;
+      color: var(--text);
+    }
+
+    .hero h2 span {
+      background: linear-gradient(120deg, var(--primary), var(--indigo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      margin: 0 0 20px;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      max-width: 62ch;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 16px;
+      padding: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.82rem;
+    }
+
+    .meta-item span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+    }
+
+    .meta-item strong { color: var(--text); font-weight: 600; }
+
+    /* Interactive Launcher Panel */
+    .launcher {
+      background: linear-gradient(180deg, #f8faff 0%, #f1f5f9 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .launcher-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .launcher h3 { margin: 0; font-size: 0.98rem; font-weight: 700; }
+
+    .live-badge {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid rgba(22, 163, 74, 0.22);
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Mini animated map preview */
+    .mini-map-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-map-label {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    #mini-map-svg {
+      width: 100%;
+      height: 138px;
+      display: block;
+    }
+
+    .route-flow {
+      stroke-dasharray: 6 5;
+      animation: dashFlow 1.4s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -22; }
+    }
+
+    /* Quick Config Controls */
+    .quick-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .quick-form select, .quick-form input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .quick-toggles {
+      display: flex;
+      gap: 8px;
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    .chip-toggle {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .chip-toggle input { accent-color: var(--primary); margin: 0; }
+    .chip-toggle:has(input:checked) {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .preset-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-pill {
+      text-decoration: none;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      transition: all 0.15s;
+    }
+
+    .preset-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h3 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.2px; }
+    .section-head span { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Live KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 13px;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s;
+    }
+
+    .kpi-box:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(37, 99, 235, 0.3);
+    }
+
+    .kpi-box .lbl { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+    .kpi-box .val {
+      font-size: 1.48rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.4px;
+    }
+    .kpi-box .sub { font-size: 0.75rem; color: var(--text-secondary); }
+
+    /* Interactive Pipeline Stepper */
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    @media (max-width: 820px) {
+      .pipeline-strip { grid-template-columns: 1fr 1fr; }
+    }
+
+    .pipe-step {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .pipe-step.active, .pipe-step:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .pipe-step .num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .pipe-step .name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .pipe-step .algo {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* 2.5D Tilt Cards */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .phase-grid { grid-template-columns: 1fr; }
+    }
+
+    .tilt-wrap { perspective: 950px; }
+
+    .tilt-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, box-shadow 0.22s ease, border-color 0.22s ease;
+      height: 100%;
+    }
+
+    .tilt-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    .tilt-glare {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .tilt-card:hover .tilt-glare { opacity: 1; }
+
+    .phase-tag {
+      display: inline-block;
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .tilt-card h4 { margin: 0 0 6px; font-size: 1rem; font-weight: 700; }
+    .tilt-card p { margin: 0 0 12px; font-size: 0.83rem; color: var(--text-secondary); }
+
+    .formula {
+      display: inline-block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-subtle); color: var(--text-secondary); font-weight: 600; font-size: 0.76rem; }
+    tbody tr { transition: background 0.14s; }
+    tbody tr:hover { background: #f8faff; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .badge-ok {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    /* Findings */
+    .findings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .findings-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Bottom CTA */
+    .cta-banner {
+      background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 52%, #2563eb 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 28px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      box-shadow: var(--shadow-glow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-banner h3 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 700; }
+    .cta-banner p { margin: 0; font-size: 0.86rem; color: #dbeafe; }
+
+    .btn-white {
+      background: #ffffff;
+      color: #1d4ed8;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+
+    .btn-white:hover { background: #eff6ff; transform: translateY(-2px); }
+
+    @media print {
+      #scroll-progress, .topbar-actions, .launcher, .cta-banner { display: none !important; }
+      .hero { grid-template-columns: 1fr; }
+      .card, .tilt-card { box-shadow: none; break-inside: avoid; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <div class="brand-icon">MC</div>
+      <div>
+        <h1>Mini-Courier Planner</h1>
+        <p>Design &amp; Analysis of Algorithms (ETCCDA302) · Capstone Report</p>
+      </div>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#live-snapshot">Live Snapshot</a>
+      <a href="#architecture">Algorithms</a>
+      <a href="#complexity">Complexity</a>
+      <a href="#findings">Key Findings</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn" onclick="window.print()">Print Report</button>
+      <a class="btn btn-primary" href="/dashboard">
+        <span>Run Live Dashboard</span>
+        <span class="btn-arrow">&rarr;</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- HERO / REPORT COVER -->
+    <section class="card hero reveal visible" id="overview">
+      <div style="display:flex; flex-direction:column; justify-content:space-between; gap:18px;">
+        <div>
+          <span class="eyebrow">
+            <span class="pulse-dot"></span>
+            K.R. Mangalam University · 100 Marks DAA Capstone
+          </span>
+          <h2>Intelligent Courier Prioritization, Packing &amp; <span>Dynamic Route Optimization</span></h2>
+          <p class="hero-desc">
+            An integrated logistics optimization suite modeled on an 11-hub Gurugram delivery graph. Combines <strong>Divide-and-Conquer Sorting</strong>, <strong>0/1 Knapsack Dynamic Programming</strong>, <strong>Min-Heap Dijkstra</strong>, and <strong>Metric TSP (2-Opt)</strong> to schedule urgent deliveries under live traffic and payload limits.
+          </p>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span>Student &amp; Roll Number</span>
+            <strong>Surya Rao · 2501730243</strong>
+          </div>
+          <div class="meta-item">
+            <span>Faculty Evaluator</span>
+            <strong>Mrs. Shweta Aggarwal (SOET)</strong>
+          </div>
+          <div class="meta-item">
+            <span>Programme &amp; Course</span>
+            <strong>B.Tech CSE AI/ML · ETCCDA302</strong>
+          </div>
+          <div class="meta-item">
+            <span>Verification Status</span>
+            <strong>16 / 16 Automated Tests Passing</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE LAUNCHER + MINI ANIMATED ROUTE -->
+      <div class="launcher">
+        <div class="launcher-head">
+          <h3>Simulation Launcher</h3>
+          <span class="live-badge"><span class="pulse-dot"></span> Live Engine Ready</span>
+        </div>
+
+        <div class="mini-map-card">
+          <svg id="mini-map-svg" viewBox="0 0 360 140"></svg>
+          <span class="mini-map-label" id="mini-map-label">Live Optimal Tour Preview</span>
+        </div>
+
+        <div class="quick-form">
+          <select id="launch-dataset" title="Dataset">
+            <option value="sample">Sample (12 parcels)</option>
+            <option value="medium">Medium (50 parcels)</option>
+            <option value="large">Large (200 parcels)</option>
+            <option value="random">Random Live Batch</option>
+          </select>
+          <select id="launch-algo" title="Sorting Algorithm">
+            <option value="MergeSort">MergeSort</option>
+            <option value="QuickSort">QuickSort</option>
+            <option value="HeapSort">HeapSort</option>
+          </select>
+        </div>
+
+        <div class="quick-toggles">
+          <label class="chip-toggle">
+            <input type="checkbox" id="launch-traffic" />
+            <span>Rush-Hour Traffic</span>
+          </label>
+          <label class="chip-toggle">
+            <input type="checkbox" id="launch-multitrip" />
+            <span>Multi-Trip Waves</span>
+          </label>
+        </div>
+
+        <button class="btn btn-primary btn-lg" id="btn-launch-custom" style="width:100%;">
+          <span>Run Interactive Dashboard</span>
+          <span class="btn-arrow">&rarr;</span>
+        </button>
+
+        <div class="preset-pills">
+          <a class="preset-pill" href="/dashboard">Default (35 kg)</a>
+          <a class="preset-pill" href="/dashboard?dataset=random&traffic=random">Live Traffic Demo</a>
+          <a class="preset-pill" href="/dashboard?dataset=medium&multitrip=1">50-Parcel Multi-Trip</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE SNAPSHOT -->
+    <section class="reveal" id="live-snapshot">
+      <div class="section-head">
+        <h3>Live Baseline Execution Snapshot</h3>
+        <span id="snapshot-caption">Running live backend computation...</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="lbl">Parcels Packed</div>
+          <div class="val" id="ov-packed">-</div>
+          <div class="sub" id="ov-packed-sub">0/1 Knapsack Optimal</div>
+        </div>
+        <div class="kpi-box">
+          <div class="lbl">Payload Utilization</div>
+          <div class="val" id="ov-util">-</div>
+          <div class="sub" id="ov-util-sub">Weight efficiency</div>
+        </div>
+        <div class="kpi-box">
+          <div class="lbl">Optimal Tour Length</div>
+          <div class="val" id="ov-dist">-</div>
+          <div class="sub" id="ov-dist-sub">Nearest-Neighbor + 2-Opt</div>
+        </div>
+        <div class="kpi-box">
+          <div class="lbl">Approximation vs OPT</div>
+          <div class="val" id="ov-ratio">-</div>
+          <div class="sub" id="ov-ratio-sub">Compared to Exact TSP</div>
+        </div>
+        <div class="kpi-box">
+          <div class="lbl">End-to-End Runtime</div>
+          <div class="val" id="ov-time">-</div>
+          <div class="sub" id="ov-time-sub">All 4 stages combined</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-PHASE ARCHITECTURE -->
+    <section class="card reveal" id="architecture">
+      <div class="section-head">
+        <h3>System Architecture &amp; 5-Phase Capstone Breakdown</h3>
+        <span>100 Marks Evaluation · Hover cards to inspect</span>
+      </div>
+
+      <div class="pipeline-strip" id="pipeline-strip">
+        <div class="pipe-step active" data-target="card-p1">
+          <div class="num">Stage 1 · Sort</div>
+          <div class="name">Priority Queue</div>
+          <div class="algo">O(N log N)</div>
+        </div>
+        <div class="pipe-step" data-target="card-p2">
+          <div class="num">Stage 2 · DP</div>
+          <div class="name">0/1 Knapsack</div>
+          <div class="algo">O(N · W)</div>
+        </div>
+        <div class="pipe-step" data-target="card-p3">
+          <div class="num">Stage 3 · Graph</div>
+          <div class="name">Min-Heap Dijkstra</div>
+          <div class="algo">O((V + E) log V)</div>
+        </div>
+        <div class="pipe-step" data-target="card-p4">
+          <div class="num">Stage 4 · Tour</div>
+          <div class="name">NN + 2-Opt TSP</div>
+          <div class="algo">O(V²)</div>
+        </div>
+      </div>
+
+      <div class="phase-grid">
+        <div class="tilt-wrap">
+          <div class="tilt-card" id="card-p1">
+            <div class="tilt-glare"></div>
+            <span class="phase-tag">Phase 1 &amp; 2A · Intake &amp; Sorting</span>
+            <h4>Multi-Criteria Deadline Prioritization</h4>
+            <p>
+              Parcels are modeled with weight, deadline, priority tier, and item value, then ranked by earliest deadline ascending with a weighted composite score tie-breaker using <strong>MergeSort</strong> (stable), <strong>QuickSort</strong> (median-of-three), or <strong>HeapSort</strong>.
+            </p>
+            <span class="formula">Key = (deadline_hours, -composite_score)</span>
+          </div>
+        </div>
+
+        <div class="tilt-wrap">
+          <div class="tilt-card" id="card-p2">
+            <div class="tilt-glare"></div>
+            <span class="phase-tag">Phase 2B · Dynamic Programming</span>
+            <h4>0/1 Knapsack Optimal Box Filling</h4>
+            <p>
+              Selects the subset of atomic parcels maximizing delivered utility within vehicle capacity <em>W</em>. Includes full 2D backtracking to reconstruct exact parcel IDs, a 1D <em>O(W)</em> space-optimized variant, and Greedy Fractional comparison.
+            </p>
+            <span class="formula">DP[i][w] = max(DP[i-1][w], DP[i-1][w - w_i] + v_i)</span>
+          </div>
+        </div>
+
+        <div class="tilt-wrap">
+          <div class="tilt-card" id="card-p3">
+            <div class="tilt-glare"></div>
+            <span class="phase-tag">Phase 3A · Graph Processing</span>
+            <h4>Min-Heap Dijkstra &amp; Dynamic Traffic</h4>
+            <p>
+              Models 11 Gurugram hubs and 15 bidirectional roads as an adjacency list. Runs Dijkstra from each scheduled stop to build an All-Pairs Shortest Path matrix that dynamically detours around congestion multipliers and blocked roads.
+            </p>
+            <span class="formula">Weight = distance_km × traffic_multiplier</span>
+          </div>
+        </div>
+
+        <div class="tilt-wrap">
+          <div class="tilt-card" id="card-p4">
+            <div class="tilt-glare"></div>
+            <span class="phase-tag">Phase 3B &amp; 4 · Tour &amp; Benchmarking</span>
+            <h4>Nearest-Neighbor + 2-Opt &amp; Scaling Sweeps</h4>
+            <p>
+              Builds an initial delivery cycle using Nearest-Neighbor, then applies 2-Opt local search edge swaps to uncross paths. Benchmarked across <em>N ∈ [10, 2000]</em> and validated against Exact Brute-Force TSP for small stop counts.
+            </p>
+            <span class="formula">Swap if D(u1,u2) + D(v1,v2) &lt; D(u1,v1) + D(u2,v2)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPLEXITY SUMMARY TABLE -->
+    <section class="card reveal" id="complexity">
+      <div class="section-head">
+        <h3>Algorithmic Complexity &amp; Optimality Matrix</h3>
+        <span>Verified across src/sorting.py, src/knapsack.py, src/graph.py, src/tsp_solver.py</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pipeline Component</th>
+              <th>Algorithm Implemented</th>
+              <th>Time Complexity</th>
+              <th>Space Complexity</th>
+              <th>Guarantee</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Parcel Prioritization</td>
+              <td>MergeSort / QuickSort / HeapSort</td>
+              <td>O(N log N)</td>
+              <td>O(N) / O(log N) / O(1)</td>
+              <td><span class="badge-ok">Exact Total Order</span></td>
+            </tr>
+            <tr>
+              <td>Vehicle Box Packing</td>
+              <td>0/1 Knapsack DP (2D &amp; 1D)</td>
+              <td>O(N · W) (Pseudo-polynomial)</td>
+              <td>O(N · W) / O(W)</td>
+              <td><span class="badge-ok">Exact Discrete Optimum</span></td>
+            </tr>
+            <tr>
+              <td>Shortest Path Matrix</td>
+              <td>Dijkstra with Binary Min-Heap</td>
+              <td>O(k · (V + E) log V)</td>
+              <td>O(V + E)</td>
+              <td><span class="badge-ok">Exact Shortest Paths</span></td>
+            </tr>
+            <tr>
+              <td>Delivery Tour Sequence</td>
+              <td>Nearest-Neighbor + 2-Opt</td>
+              <td>O(V²) per pass</td>
+              <td>O(V)</td>
+              <td><span class="badge-ok">2-Optimal Metric Tour</span></td>
+            </tr>
+            <tr>
+              <td>Exact TSP Baseline</td>
+              <td>Exhaustive Permutation Search</td>
+              <td>O(V!)</td>
+              <td>O(V)</td>
+              <td><span class="badge-ok">Global OPT (k &le; 8)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- KEY FINDINGS -->
+    <section class="reveal" id="findings">
+      <div class="section-head">
+        <h3>Key Analytical Findings &amp; Viva Insights</h3>
+        <span>Phase 5 Academic Defense Highlights</span>
+      </div>
+      <div class="findings-grid">
+        <div class="tilt-wrap">
+          <div class="tilt-card">
+            <div class="tilt-glare"></div>
+            <h4>Why 0/1 DP Beats Greedy Fractional</h4>
+            <p>Fractional Knapsack assumes parcels can be split (e.g., 40% of a box), yielding an infeasible upper bound. 0/1 DP guarantees the best discrete load with zero split packages.</p>
+          </div>
+        </div>
+        <div class="tilt-wrap">
+          <div class="tilt-card">
+            <div class="tilt-glare"></div>
+            <h4>Why Dijkstra Guarantees Metric TSP</h4>
+            <p>Because inter-stop distances come from Dijkstra shortest paths on non-negative road edges, the distance matrix strictly satisfies the Triangle Inequality, keeping 2-Opt bounded.</p>
+          </div>
+        </div>
+        <div class="tilt-wrap">
+          <div class="tilt-card">
+            <div class="tilt-glare"></div>
+            <h4>Dynamic Traffic &amp; Multi-Wave Scale</h4>
+            <p>Congestion multipliers (&gt;1.0x) preserve positive edge weights for Dijkstra while triggering live detours; overflow parcels automatically schedule into Wave 2+ dispatches.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM CTA -->
+    <section class="cta-banner reveal">
+      <div>
+        <h3>Ready to test custom capacities, live traffic, and animated routing?</h3>
+        <p>Launch the interactive dashboard to explore every phase of the pipeline in real time.</p>
+      </div>
+      <a class="btn btn-white btn-lg" href="/dashboard">
+        <span>Run Live Dashboard</span>
+        <span class="btn-arrow">&rarr;</span>
+      </a>
+    </section>
+  </main>
+
+  <script>
+    // 1. Scroll progress bar
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const scrolled = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById("scroll-progress").style.width = `${scrolled.toFixed(1)}%`;
+    });
+
+    // 2. Scroll reveal via IntersectionObserver
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // 3. 2.5D Tilt & Specular Glare Engine
+    document.querySelectorAll(".tilt-card").forEach((card) => {
+      const glare = card.querySelector(".tilt-glare");
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * 7;
+        const ry = (px - 0.5) * 7;
+        card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+        if (glare) {
+          glare.style.background = `radial-gradient(circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(37, 99, 235, 0.08) 0%, transparent 65%)`;
+        }
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
+
+    // 4. Interactive pipeline stepper highlight
+    document.querySelectorAll(".pipe-step").forEach((step) => {
+      step.addEventListener("click", () => {
+        document.querySelectorAll(".pipe-step").forEach((s) => s.classList.remove("active"));
+        step.classList.add("active");
+        const target = document.getElementById(step.dataset.target);
+        if (target) {
+          target.style.borderColor = "#2563eb";
+          target.style.boxShadow = "0 10px 28px rgba(37, 99, 235, 0.15)";
+          setTimeout(() => {
+            target.style.borderColor = "";
+            target.style.boxShadow = "";
+          }, 900);
+        }
+      });
+    });
+
+    // 5. Custom launcher button
+    document.getElementById("btn-launch-custom").addEventListener("click", () => {
+      const params = new URLSearchParams();
+      params.set("dataset", document.getElementById("launch-dataset").value);
+      params.set("algo", document.getElementById("launch-algo").value);
+      if (document.getElementById("launch-traffic").checked) params.set("traffic", "random");
+      if (document.getElementById("launch-multitrip").checked) params.set("multitrip", "1");
+      window.location.href = `/dashboard?${params.toString()}`;
+    });
+
+    // 6. Smooth number count-up helper
+    function animateNumber(el, target, formatter, duration = 650) {
+      const start = performance.now();
+      function frame(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = formatter(target * eased);
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // 7. Mini animated route map in hero
+    function renderMiniMap(network, trip) {
+      const svg = document.getElementById("mini-map-svg");
+      const nodes = network.nodes || [];
+      const edges = network.edges || [];
+      if (!nodes.length) return;
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      nodes.forEach((n) => {
+        minX = Math.min(minX, n.coordinates[0]);
+        maxX = Math.max(maxX, n.coordinates[0]);
+        minY = Math.min(minY, n.coordinates[1]);
+        maxY = Math.max(maxY, n.coordinates[1]);
+      });
+
+      const padX = 24, padY = 18, W = 360, H = 140;
+      const pos = {};
+      nodes.forEach((n) => {
+        pos[n.node_id] = {
+          x: padX + ((n.coordinates[0] - minX) / Math.max(1e-6, maxX - minX)) * (W - padX * 2),
+          y: H - (padY + ((n.coordinates[1] - minY) / Math.max(1e-6, maxY - minY)) * (H - padY * 2)),
+        };
+      });
+
+      let html = "";
+      edges.forEach((e) => {
+        const p1 = pos[e.u], p2 = pos[e.v];
+        if (!p1 || !p2) return;
+        html += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1.3"></line>`;
+      });
+
+      const roadPoints = [];
+      trip.route_details.leg_details.forEach((leg) => {
+        const path = leg.physical_road_path || [];
+        path.forEach((nid) => {
+          if (pos[nid] && (!roadPoints.length || roadPoints[roadPoints.length - 1].id !== nid)) {
+            roadPoints.push({ id: nid, x: pos[nid].x, y: pos[nid].y });
+          }
+        });
+      });
+
+      if (roadPoints.length > 1) {
+        const ptsStr = roadPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+        html += `<polyline points="${ptsStr}" fill="none" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>`;
+        html += `<polyline class="route-flow" points="${ptsStr}" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>`;
+      }
+
+      const depot = trip.route_details.depot_node;
+      const stops = new Set(trip.route_details.stop_sequence);
+      nodes.forEach((n) => {
+        const p = pos[n.node_id];
+        const isDepot = n.node_id === depot;
+        const isStop = stops.has(n.node_id);
+        const r = isDepot ? 4.8 : isStop ? 3.8 : 2.5;
+        const fill = isDepot ? "#dc2626" : isStop ? "#2563eb" : "#94a3b8";
+        html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="1.3"></circle>`;
+      });
+
+      html += `<circle id="mini-van" cx="${pos[depot].x.toFixed(1)}" cy="${pos[depot].y.toFixed(1)}" r="4.5" fill="#16a34a" stroke="#ffffff" stroke-width="1.5"></circle>`;
+      svg.innerHTML = html;
+
+      document.getElementById("mini-map-label").textContent =
+        `${trip.route_details.total_distance_km.toFixed(1)} km tour · ${trip.selected_destinations.length} stops`;
+
+      // Animate green courier dot smoothly along the tour
+      if (roadPoints.length > 1) {
+        let idx = 0, t = 0, last = null;
+        const van = document.getElementById("mini-van");
+        function step(ts) {
+          if (last === null) last = ts;
+          const dt = (ts - last) / 1000;
+          last = ts;
+          t += dt * 0.85;
+          if (t >= 1) {
+            t = 0;
+            idx = (idx + 1) % (roadPoints.length - 1);
+          }
+          const a = roadPoints[idx], b = roadPoints[idx + 1];
+          van.setAttribute("cx", (a.x + (b.x - a.x) * t).toFixed(1));
+          van.setAttribute("cy", (a.y + (b.y - a.y) * t).toFixed(1));
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+    }
+
+    // 8. Fetch live snapshot on load
+    async function loadLiveSnapshot() {
+      try {
+        const res = await fetch("/api/plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dataset: "sample",
+            capacity: 35,
+            speed_kmh: 30,
+            sorting_algorithm: "MergeSort",
+            apply_2opt: true,
+            traffic: { mode: "clear", edges: [] }
+          })
+        });
+        const data = await res.json();
+        const trip = data.trips && data.trips[0];
+        if (!trip) return;
+
+        const pp = trip.packing_plan;
+        const rd = trip.route_details;
+        const tsp = trip.tsp_comparison || {};
+
+        animateNumber(document.getElementById("ov-packed"), pp.selected_parcels.length,
+          (v) => `${Math.round(v)} / ${trip.total_parcels_evaluated}`);
+        document.getElementById("ov-packed-sub").textContent = `Utility score: ${pp.total_value_score}`;
+
+        animateNumber(document.getElementById("ov-util"), pp.utilization_percentage,
+          (v) => `${v.toFixed(1)}%`);
+        document.getElementById("ov-util-sub").textContent = `${pp.total_weight} / ${pp.max_capacity} kg loaded`;
+
+        animateNumber(document.getElementById("ov-dist"), rd.total_distance_km,
+          (v) => `${v.toFixed(1)} km`);
+        document.getElementById("ov-dist-sub").textContent = `${trip.selected_destinations.length} stops · ~${rd.estimated_time_mins} min`;
+
+        if (tsp.approximation_ratio != null) {
+          animateNumber(document.getElementById("ov-ratio"), tsp.approximation_ratio,
+            (v) => `${v.toFixed(2)}x`);
+        } else {
+          document.getElementById("ov-ratio").textContent = "2-Opt";
+        }
+        document.getElementById("ov-ratio-sub").textContent = tsp.exact_distance_km != null
+          ? `Exact OPT: ${tsp.exact_distance_km.toFixed(1)} km` : "Heuristic tour";
+
+        animateNumber(document.getElementById("ov-time"), trip.total_pipeline_time_ms,
+          (v) => `${v.toFixed(2)} ms`);
+        document.getElementById("ov-time-sub").textContent = `${trip.sorting_comparisons} sort comparisons`;
+
+        document.getElementById("snapshot-caption").textContent =
+          `Live output from sample_parcels.json (12 parcels, W = 35 kg) · Updated ${data.timestamp}`;
+
+        renderMiniMap(data.network, trip);
+      } catch (err) {
+        document.getElementById("snapshot-caption").textContent = "Launch the dashboard below to run a live simulation.";
+      }
+    }
+
+    loadLiveSnapshot();
+  </script>
+</body>
+</html>

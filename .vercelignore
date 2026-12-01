@@ -1,0 +1,11 @@
+.git/
+tests/
+reports/
+*.pdf
+KRMU_COMPILED_FOR_PRINT.html
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
