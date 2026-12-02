@@ -411,27 +411,44 @@ Even for 200 parcels across a 30-node road network, the entire planning pipeline
 ### Q16: How do you run the complete project?
 **Answer:**  
 
-1. **Run Full Demonstration with Visual Output**:
+1. **Launch Live Interactive Web Application (Overview + Simulator)**:
    ```bash
-   python main.py --demo
+   python main.py --web
+   ```
+   *(Live Production URL: [https://mini-courier-planner-alpha.vercel.app](https://mini-courier-planner-alpha.vercel.app))*
+
+2. **Run Dynamic Live CLI Simulation**:
+   ```bash
+   python main.py --random --count 18 --traffic --multi-trip --live --algo QuickSort
    ```
 
-2. **Run All 12 Automated Unit Tests**:
+3. **Run All 17 Automated Unit & API Tests**:
    ```bash
    python -m unittest discover tests -v
    ```
-   *(All 12 unit tests pass in 0.002 seconds).*
 
-3. **Open the Interactive Menu**:
+4. **Open the Interactive Menu**:
    ```bash
    python main.py --interactive
    ```
 
-4. **Re-generate All Graphical Plots**:
+5. **Re-generate All Graphical Plots**:
    ```bash
    python main.py --benchmark
    ```
    *(Saves charts to `reports/charts/`: `sorting_comparison.png`, `knapsack_scaling.png`, `routing_performance.png`, `pipeline_breakdown.png`, `route_map_visualization.png`).*
+
+---
+
+# SECTION 4B: INTERACTIVE WEB FRONTEND & SCREENSHOTS
+
+The system ships with a live two-page web interface (`src/static/overview.html` and `src/static/dashboard.html`) backed by `src/web_dashboard.py` and deployed on Vercel (`api/index.py`):
+
+- **Executive Overview & Report (`/`)**: ![Overview Report](screenshots/overview_report.png)
+- **Interactive Live Route Dashboard (`/dashboard`)**: ![Live Dashboard](screenshots/dashboard_main.png)
+- **0/1 Knapsack DP Backtracking & Greedy Comparison**: ![Knapsack DP Tab](screenshots/dashboard_knapsack_dp.png)
+- **Dijkstra APSP Matrix & TSP Optimality Comparison**: ![Dijkstra & TSP Tab](screenshots/dashboard_dijkstra_tsp.png)
+- **Live Multi-Scale Empirical Benchmarks**: ![Scaling Benchmarks Tab](screenshots/dashboard_benchmarks.png)
 
 ---
 

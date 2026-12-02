@@ -614,20 +614,52 @@ Base (0, 0)       |   0     0     0     0      0      0      0      0      0    
   </div>
 
   <div class="qa-block">
-    <div class="question">Q13: How do you run the complete project and view the charts?</div>
+    <div class="question">Q13: How do you run the complete project and view the live web application?</div>
     <div class="answer">
-      <pre># 1. Run the full pipeline demonstration
-python main.py --demo
+      <pre># 1. Launch the Interactive Web Application (Overview Report + Live Dashboard)
+python main.py --web
 
-# 2. Run the unit test suite (12 tests pass in 0.002s)
+# 2. Run dynamic live CLI simulation (random parcels + traffic + multi-trip)
+python main.py --random --count 18 --traffic --multi-trip --live --algo QuickSort
+
+# 3. Run the automated unit &amp; API test suite (17/17 tests passing)
 python -m unittest discover tests -v
-
-# 3. Open the interactive menu
-python main.py --interactive
 
 # 4. Re-run benchmarks and generate high-resolution PNG charts
 python main.py --benchmark</pre>
+      <p><strong>Live Vercel Deployment:</strong> <a href="https://mini-courier-planner-alpha.vercel.app" target="_blank">https://mini-courier-planner-alpha.vercel.app</a></p>
     </div>
+  </div>
+
+  <!-- ==================== SECTION 5 ==================== -->
+  <div class="section-divider"></div>
+  <h1>Section 5: Interactive Web Frontend &amp; Dashboard Screenshots</h1>
+
+  <p>To make all five capstone phases verifiable in real time, the project includes a two-page web application: an <strong>Overview &amp; Executive Report</strong> page (<code>/</code>) with an animated route preview and scenario launcher, and an <strong>Interactive Live Dashboard</strong> (<code>/dashboard</code>) with real-time sliders, clickable road traffic simulation, courier van animation, DP backtracking matrix, Dijkstra APSP path finder, and live multi-scale benchmarks.</p>
+
+  <div class="chart-card">
+    <img src="screenshots/overview_report.png" alt="Capstone Overview Report Landing Page">
+    <div class="chart-caption">Figure 6: Executive Overview &amp; Report Landing Page (<code>/</code>) &mdash; Animated tour preview, live baseline metrics, and simulation launcher</div>
+  </div>
+
+  <div class="chart-card">
+    <img src="screenshots/dashboard_main.png" alt="Interactive Live Courier Dashboard">
+    <div class="chart-caption">Figure 7: Interactive Live Dashboard (<code>/dashboard</code>) &mdash; Parameter controls, live Gurugram route map, and turn-by-turn drop-off schedule</div>
+  </div>
+
+  <div class="chart-card">
+    <img src="screenshots/dashboard_knapsack_dp.png" alt="0/1 Knapsack DP Matrix and Greedy Comparison">
+    <div class="chart-caption">Figure 8: 0/1 Knapsack DP &amp; Greedy Comparison Tab &mdash; 2D vs. 1D DP vs. Fractional Greedy with green optimal backtracking trace</div>
+  </div>
+
+  <div class="chart-card">
+    <img src="screenshots/dashboard_dijkstra_tsp.png" alt="Dijkstra Path Finder and TSP Comparison">
+    <div class="chart-caption">Figure 9: Dijkstra &amp; TSP Tab &mdash; Nearest-Neighbor vs. 2-Opt vs. Exact OPT comparison, interactive shortest-path finder, and APSP matrix</div>
+  </div>
+
+  <div class="chart-card">
+    <img src="screenshots/dashboard_benchmarks.png" alt="Live Multi-Scale Empirical Benchmarks">
+    <div class="chart-caption">Figure 10: Scaling Benchmarks Tab &mdash; Live empirical sweeps for Sorting O(N log N), Knapsack DP O(N &middot; W), and TSP O(V&sup2;) vs. O(V!)</div>
   </div>
 
 </div>

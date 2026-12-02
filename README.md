@@ -8,7 +8,8 @@
 > **Faculty In-Charge / Guide:** Mrs. Shweta Aggarwal  
 > **Marks Evaluation:** 100 Marks (Scaled to 10 Marks Formative Assessment)  
 > **Course Outcomes Covered:** CO1, CO2, CO3, CO4 | Bloom's Level: L5 (Create / Evaluate)  
-> **GitHub Repository:** [https://github.com/SuryaRao-19/DAA_Capstone](https://github.com/SuryaRao-19/DAA_Capstone)
+> **GitHub Repository:** [https://github.com/SuryaRao-19/DAA_Capstone](https://github.com/SuryaRao-19/DAA_Capstone)  
+> **Live Web Application (Vercel):** [https://mini-courier-planner-alpha.vercel.app](https://mini-courier-planner-alpha.vercel.app) ([Interactive Dashboard](https://mini-courier-planner-alpha.vercel.app/dashboard))
 
 ---
 
@@ -62,6 +63,20 @@ All charts are generated through empirical benchmark sweeps and saved in `report
 
 ---
 
+## 🌐 Live Web Dashboard & Frontend Screenshots
+
+The project includes a zero-dependency **Overview Report** (`/`) and **Interactive Live Simulator** (`/dashboard`) deployed on Vercel at **[mini-courier-planner-alpha.vercel.app](https://mini-courier-planner-alpha.vercel.app)**:
+
+| Capstone Report & Simulation Launcher (`/`) | Interactive Live Route Dashboard (`/dashboard`) |
+|:---:|:---:|
+| ![Overview Report Page](reports/screenshots/overview_report.png) | ![Interactive Live Dashboard](reports/screenshots/dashboard_main.png) |
+
+| 0/1 Knapsack DP Matrix & Greedy Comparison | Multi-Scale Live Empirical Benchmarks |
+|:---:|:---:|
+| ![Knapsack DP & Greedy Tab](reports/screenshots/dashboard_knapsack_dp.png) | ![Scaling Benchmarks Tab](reports/screenshots/dashboard_benchmarks.png) |
+
+---
+
 ## 🛠️ Repository Structure
 
 ```text
@@ -72,26 +87,27 @@ DAA Capstone/
 │   ├── medium_parcels.json       # 50 parcels for realistic delivery runs
 │   └── large_parcels.json        # 200 parcels for stress & scalability benchmarking
 ├── reports/
-│   ├── CAPSTONE_PROJECT_REPORT.md# 40+ page master academic project report & viva guide
-│   └── charts/                   # Publication-grade PNG benchmark visualizations
-│       ├── sorting_comparison.png
-│       ├── knapsack_scaling.png
-│       ├── routing_performance.png
-│       ├── pipeline_breakdown.png
-│       └── route_map_visualization.png
+│   ├── CAPSTONE_PROJECT_REPORT.md# Master academic project report & viva guide
+│   ├── KRMU_DAA_CAPSTONE_REPORT.html # Printable HTML report with embedded charts & UI screenshots
+│   ├── charts/                   # Publication-grade PNG benchmark visualizations
+│   └── screenshots/              # Frontend web application screenshots
+├── api/
+│   └── index.py                  # Vercel Python serverless entrypoint
 ├── src/
-│   ├── __init__.py
 │   ├── models.py                 # Dataclasses: Parcel, DeliveryPoint, Vehicle, Route
 │   ├── sorting.py                # MergeSort, QuickSort, HeapSort implementations
 │   ├── knapsack.py               # 0/1 Knapsack DP, 1D DP, Backtracking, Fractional comparison
-│   ├── graph.py                  # Adjacency List graph, Min-Heap Dijkstra, APSP matrix
+│   ├── graph.py                  # Adjacency List graph, Min-Heap Dijkstra, traffic simulation
 │   ├── tsp_solver.py             # Nearest-Neighbor, 2-Opt heuristic, Brute-Force exact TSP
-│   ├── planner.py                # Integrated 4-phase Courier Planner pipeline
+│   ├── planner.py                # Integrated 4-phase Courier Planner & multi-trip wave dispatch
 │   ├── benchmark.py              # Empirical benchmarking suite & chart generation
-│   └── data_generator.py         # Synthetic parcel dataset generator
+│   ├── data_generator.py         # Dynamic synthetic parcel dataset generator
+│   ├── web_dashboard.py          # Zero-dependency web server & JSON API
+│   └── static/                   # overview.html & dashboard.html frontend pages
 ├── tests/
-│   └── test_courier_planner.py   # Complete 12-test unit test suite (100% green)
-├── main.py                       # CLI interface (demo, benchmark, interactive modes)
+│   └── test_courier_planner.py   # Complete 17-test unit & API test suite (100% green)
+├── main.py                       # CLI interface (web, demo, live, benchmark, interactive modes)
+├── vercel.json                   # Vercel serverless routing & bundling config
 ├── requirements.txt              # Python dependencies (matplotlib, numpy)
 └── README.md                     # Documentation & usage guide
 ```
@@ -106,11 +122,18 @@ Ensure Python 3.9+ is installed on your machine. Install the lightweight depende
 pip install -r requirements.txt
 ```
 
-### 2. Run the Full Pipeline Demonstration (Phase 1 to 5)
+### 2. Launch the Interactive Web Dashboard (Overview Report + Live Simulator)
+```bash
+python main.py --web
+```
+*Starts the local server (`http://127.0.0.1:8000/`) serving the Capstone Overview Report (`/`) and Interactive Dashboard (`/dashboard`).*
+
+### 3. Run the Full Pipeline Demonstration (Dynamic or Sample)
 ```bash
 python main.py --demo
+python main.py --random --count 18 --traffic --multi-trip --live --algo QuickSort
 ```
-*Outputs complete intake statistics, sorting comparisons, dynamic programming state snippet, Dijkstra shortest paths, and turn-by-turn physical road legs.*
+*Outputs intake statistics, sorting comparisons, dynamic programming state matrix, Dijkstra shortest paths (with optional live traffic), and turn-by-turn physical road legs.*
 
 ### 3. Run Automated Benchmarks & Re-generate Charts
 ```bash

@@ -593,7 +593,15 @@ The **Mini-Courier Planner** successfully integrates the core algorithm paradigm
 - **Graph Greedy Algorithms** accurately model road network shortest paths.
 - **Heuristic Approximations** provide scalable delivery tours for NP-hard routing.
 
-All project requirements, test suites, benchmarks, and visual artifacts have been fully implemented, validated, and documented according to K.R. Mangalam University guidelines.
+All project requirements, test suites (`17/17` passing), benchmarks, live web dashboard, and visual artifacts have been fully implemented, validated, and documented according to K.R. Mangalam University guidelines.
+
+### Interactive Web Application & Frontend Screenshots
+- **Live Vercel Deployment:** [https://mini-courier-planner-alpha.vercel.app](https://mini-courier-planner-alpha.vercel.app)
+- **Overview & Report Page (`/`):** ![Overview Report](screenshots/overview_report.png)
+- **Live Route & Dispatch Dashboard (`/dashboard`):** ![Live Dashboard](screenshots/dashboard_main.png)
+- **0/1 Knapsack DP Matrix & Greedy Comparison:** ![Knapsack DP Tab](screenshots/dashboard_knapsack_dp.png)
+- **Dijkstra APSP & TSP Optimality Comparison:** ![Dijkstra & TSP Tab](screenshots/dashboard_dijkstra_tsp.png)
+- **Live Multi-Scale Scaling Benchmarks:** ![Scaling Benchmarks Tab](screenshots/dashboard_benchmarks.png)
 
 ### References
 1. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2022). *Introduction to Algorithms* (4th ed.). MIT Press.
